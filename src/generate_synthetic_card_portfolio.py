@@ -61,6 +61,7 @@ def generate_synthetic_card_portfolio(accounts: int | None = None, months: int |
 
     account_ids = np.arange(1, n+1)
     fico = rng.choice(FICO_BANDS, size=n, p=[.18,.27,.37,.18])
+    account_risk_scale = np.asarray([_risk_scale(band) for band in fico])
     product = rng.choice(PRODUCTS, size=n, p=[.36,.23,.12,.14,.15])
     income = rng.choice(INCOME, size=n, p=[.22,.32,.31,.15])
     state = rng.choice(STATES, size=n, p=[.18,.18,.11,.06,.04,.13,.12,.09,.05,.04])
@@ -107,18 +108,18 @@ def generate_synthetic_card_portfolio(accounts: int | None = None, months: int |
         macro = macro_df.iloc[t]
         macro_stress = max(0, (macro['unemployment_rate'] - 3.8)/2.5)
         drift = rng.normal(0, .04, n) + macro_stress*.025
-        util = np.clip(prev_util + drift + np.array([_risk_scale(f) for f in fico])*.01, 0.01, 1.45)
-        payment_ratio = np.clip(.34 - .13*util - .025*macro_stress - np.array([_risk_scale(f) for f in fico])*.025 + rng.normal(0,.045,n), 0.0, .60)
+        util = np.clip(prev_util + drift + account_risk_scale*.01, 0.01, 1.45)
+        payment_ratio = np.clip(.34 - .13*util - .025*macro_stress - account_risk_scale*.025 + rng.normal(0,.045,n), 0.0, .60)
         purchase = np.maximum(0, limit * np.clip(.04 + .14*util + rng.normal(0,.04,n), 0, .45))
         balance = np.maximum(0, limit * util + rng.normal(0, 250, n))
         payment = np.minimum(balance, balance*payment_ratio)
-        ext_util = np.clip(util + rng.normal(.04, .16, n) + np.array([_risk_scale(f) for f in fico])*.03, 0, 1.7)
+        ext_util = np.clip(util + rng.normal(.04, .16, n) + account_risk_scale*.03, 0, 1.7)
         inquiries = rng.poisson(np.clip(.25 + 1.2*ext_util + macro_stress*.5, .1, 5), n)
-        ext_dq_prob = np.clip(.01 + .12*ext_util + .02*np.array([_risk_scale(f) for f in fico]) + .02*macro_stress, 0, .7)
+        ext_dq_prob = np.clip(.01 + .12*ext_util + .02*account_risk_scale + .02*macro_stress, 0, .7)
         ext_dq = (rng.random(n) < ext_dq_prob).astype(int)
         total_tradelines = np.maximum(1, rng.poisson(5 + 3*(fico != 'subprime') + 2*(income == 'upper'), n))
         bureau_stress = np.clip(.45*ext_util + .25*(inquiries/6) + .30*ext_dq, 0, 1.8)
-        risk = np.clip(.22*np.array([_risk_scale(f) for f in fico]) + .32*util + .22*(1-payment_ratio) + .18*bureau_stress + .10*macro_stress, 0, 1.8) / 1.8
+        risk = np.clip(.22*account_risk_scale + .32*util + .22*(1-payment_ratio) + .18*bureau_stress + .10*macro_stress, 0, 1.8) / 1.8
         cure_signal = np.clip(.6*payment_ratio + .3*(1-util) + .1*(rel_depth/3), 0, 1)
         new_bucket = np.array([_transition(prev_bucket[i], risk[i], cure_signal[i], rng) for i in range(n)], dtype=object)
         # Add a small ongoing charge-off conversion channel for already delinquent accounts
