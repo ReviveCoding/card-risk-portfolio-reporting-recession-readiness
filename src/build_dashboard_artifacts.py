@@ -8,7 +8,6 @@ ROOT = Path(".")
 OUT = ROOT / "outputs"
 REPORTS = ROOT / "reports"
 DASH_DIR = REPORTS / "dashboard"
-DASH_DIR.mkdir(parents=True, exist_ok=True)
 
 HTML_OUT = DASH_DIR / "card_risk_portfolio_dashboard.html"
 MD_OUT = REPORTS / "card_risk_dashboard_artifact.md"
@@ -87,138 +86,134 @@ def add_metric_from_evidence(metrics, evidence_df, metric_name, label=None):
     metrics.append((label or metric_name, fmt(rows.iloc[0]["method_value"])))
     return True
 
-ablation = read_csv(OUT / "model_ablation_summary.csv")
-review = read_csv(OUT / "review_capacity_sensitivity.csv")
-op = read_csv(OUT / "operational_retraining_summary.csv")
-evidence = read_csv(OUT / "model_comparison_metrics.csv")
+def render_dashboard(ablation, review, op, evidence):
+    sections = []
+    metrics = []
 
-sections = []
-metrics = []
+    # Model ablation
+    if not ablation.empty:
+        version = find_col(ablation, ["version", "model", "model_name"])
+        pr = find_col(ablation, ["pr_auc"])
+        roc = find_col(ablation, ["roc_auc"])
+        capture = find_col(ablation, ["default_capture_at_top10pct", "capture"])
+        brier = find_col(ablation, ["brier"])
 
-# Model ablation
-if not ablation.empty:
-    version = find_col(ablation, ["version", "model", "model_name"])
-    pr = find_col(ablation, ["pr_auc"])
-    roc = find_col(ablation, ["roc_auc"])
-    capture = find_col(ablation, ["default_capture_at_top10pct", "capture"])
-    brier = find_col(ablation, ["brier"])
+        if version:
+            metric_cols = [c for c in [pr, roc, capture, brier] if c]
+            if metric_cols:
+                melted = ablation[[version] + metric_cols].melt(id_vars=version, var_name="metric", value_name="value")
+                fig = px.bar(
+                    melted, x=version, y="value", color="metric", barmode="group",
+                    title="Model Ablation: Baseline vs Card-Risk Specialty Method"
+                )
+                fig.update_layout(xaxis_tickangle=-20)
+                sections.append(fig_html("Model Ablation", fig))
 
-    if version:
-        metric_cols = [c for c in [pr, roc, capture, brier] if c]
-        if metric_cols:
-            melted = ablation[[version] + metric_cols].melt(id_vars=version, var_name="metric", value_name="value")
-            fig = px.bar(
-                melted, x=version, y="value", color="metric", barmode="group",
-                title="Model Ablation: Baseline vs Card-Risk Specialty Method"
-            )
-            fig.update_layout(xaxis_tickangle=-20)
-            sections.append(fig_html("Model Ablation", fig))
+            base = ablation[ablation[version].astype(str).str.contains("M0|Logistic", case=False, regex=True)]
+            spec = ablation[ablation[version].astype(str).str.contains("M4|Segment", case=False, regex=True)]
+            if not base.empty and not spec.empty:
+                b = base.iloc[0]
+                s = spec.iloc[0]
+                if pr:
+                    metrics.append(("PR-AUC", f"{fmt(b[pr])} -> {fmt(s[pr])}"))
+                if roc:
+                    metrics.append(("ROC-AUC", f"{fmt(b[roc])} -> {fmt(s[roc])}"))
+                if capture:
+                    metrics.append(("Top-10% Default Capture", f"{fmt(b[capture])} -> {fmt(s[capture])}"))
 
-        base = ablation[ablation[version].astype(str).str.contains("M0|Logistic", case=False, regex=True)]
-        spec = ablation[ablation[version].astype(str).str.contains("M4|Segment", case=False, regex=True)]
-        if not base.empty and not spec.empty:
-            b = base.iloc[0]
-            s = spec.iloc[0]
-            if pr:
-                metrics.append(("PR-AUC", f"{fmt(b[pr])} -> {fmt(s[pr])}"))
-            if roc:
-                metrics.append(("ROC-AUC", f"{fmt(b[roc])} -> {fmt(s[roc])}"))
-            if capture:
-                metrics.append(("Top-10% Default Capture", f"{fmt(b[capture])} -> {fmt(s[capture])}"))
+    # Review capacity
+    if not review.empty:
+        cap = find_col(review, ["capacity_rate", "capacity"])
+        strategy = find_col(review, ["strategy", "method"])
+        f1 = find_col(review, ["risk_review_f1", "f1"])
+        precision = find_col(review, ["review_precision", "precision"])
+        recall = find_col(review, ["risk_capture_recall", "recall"])
 
-# Review capacity
-if not review.empty:
-    cap = find_col(review, ["capacity_rate", "capacity"])
-    strategy = find_col(review, ["strategy", "method"])
-    f1 = find_col(review, ["risk_review_f1", "f1"])
-    precision = find_col(review, ["review_precision", "precision"])
-    recall = find_col(review, ["risk_capture_recall", "recall"])
+        if cap and strategy:
+            for metric in [m for m in [f1, precision, recall] if m]:
+                fig = px.line(
+                    review, x=cap, y=metric, color=strategy, markers=True,
+                    title=f"Review Capacity Tradeoff: {metric}"
+                )
+                sections.append(fig_html(f"Review Capacity: {metric}", fig))
 
-    if cap and strategy:
-        for metric in [m for m in [f1, precision, recall] if m]:
-            fig = px.line(
-                review, x=cap, y=metric, color=strategy, markers=True,
-                title=f"Review Capacity Tradeoff: {metric}"
-            )
-            sections.append(fig_html(f"Review Capacity: {metric}", fig))
+            # Prefer model_comparison_metrics.csv because it stores the validated ARBC comparison.
+            added_f1 = add_metric_from_evidence(metrics, evidence, "Risk-Review F1", "10% Review F1")
+            added_precision = add_metric_from_evidence(metrics, evidence, "Review Precision", "10% Review Precision")
+            added_recall = add_metric_from_evidence(metrics, evidence, "Risk Capture Recall", "Risk-Capture Recall")
 
-        # Prefer model_comparison_metrics.csv because it stores the validated ARBC comparison.
-        added_f1 = add_metric_from_evidence(metrics, evidence, "Risk-Review F1", "10% Review F1")
-        added_precision = add_metric_from_evidence(metrics, evidence, "Review Precision", "10% Review Precision")
-        added_recall = add_metric_from_evidence(metrics, evidence, "Risk Capture Recall", "Risk-Capture Recall")
+            # Fallback to exact ARBC row only. Do not match inflated_risk_boundary.
+            arbc = get_exact_arbc_row(review)
+            if not arbc.empty:
+                if f1 and not added_f1:
+                    metrics.append(("10% Review F1", fmt(arbc[f1])))
+                if precision and not added_precision:
+                    metrics.append(("10% Review Precision", fmt(arbc[precision])))
+                if recall and not added_recall:
+                    metrics.append(("Risk-Capture Recall", fmt(arbc[recall])))
 
-        # Fallback to exact ARBC row only. Do not match inflated_risk_boundary.
-        arbc = get_exact_arbc_row(review)
-        if not arbc.empty:
-            if f1 and not added_f1:
-                metrics.append(("10% Review F1", fmt(arbc[f1])))
-            if precision and not added_precision:
-                metrics.append(("10% Review Precision", fmt(arbc[precision])))
-            if recall and not added_recall:
-                metrics.append(("Risk-Capture Recall", fmt(arbc[recall])))
+    # Operational retraining
+    if not op.empty:
+        policy = find_col(op, ["policy", "retraining_policy"])
+        pr = find_col(op, ["avg_pr_auc", "pr_auc"])
+        roc = find_col(op, ["avg_roc_auc", "roc_auc"])
+        brier = find_col(op, ["avg_brier", "brier"])
+        retrains = find_col(op, ["retrain_events", "n_retrains"])
 
-# Operational retraining
-if not op.empty:
-    policy = find_col(op, ["policy", "retraining_policy"])
-    pr = find_col(op, ["avg_pr_auc", "pr_auc"])
-    roc = find_col(op, ["avg_roc_auc", "roc_auc"])
-    brier = find_col(op, ["avg_brier", "brier"])
-    retrains = find_col(op, ["retrain_events", "n_retrains"])
+        if policy:
+            metric_cols = [c for c in [pr, roc, brier, retrains] if c]
+            if metric_cols:
+                melted = op[[policy] + metric_cols].melt(id_vars=policy, var_name="metric", value_name="value")
+                fig = px.bar(
+                    melted, x=policy, y="value", color="metric", barmode="group",
+                    title="Operational Backtest: Retraining Policy Comparison"
+                )
+                fig.update_layout(xaxis_tickangle=-15)
+                sections.append(fig_html("Retraining Policy", fig))
 
-    if policy:
-        metric_cols = [c for c in [pr, roc, brier, retrains] if c]
-        if metric_cols:
-            melted = op[[policy] + metric_cols].melt(id_vars=policy, var_name="metric", value_name="value")
-            fig = px.bar(
-                melted, x=policy, y="value", color="metric", barmode="group",
-                title="Operational Backtest: Retraining Policy Comparison"
-            )
-            fig.update_layout(xaxis_tickangle=-15)
-            sections.append(fig_html("Retraining Policy", fig))
+            q = op[op[policy].astype(str).str.contains("quarter", case=False, regex=True)]
+            if not q.empty:
+                row = q.iloc[0]
+                if pr:
+                    metrics.append(("Quarterly Avg PR-AUC", fmt(row[pr])))
+                if roc:
+                    metrics.append(("Quarterly Avg ROC-AUC", fmt(row[roc])))
+                if retrains:
+                    metrics.append(("Quarterly Retrain Events", str(int(row[retrains]))))
 
-        q = op[op[policy].astype(str).str.contains("quarter", case=False, regex=True)]
-        if not q.empty:
-            row = q.iloc[0]
-            if pr:
-                metrics.append(("Quarterly Avg PR-AUC", fmt(row[pr])))
-            if roc:
-                metrics.append(("Quarterly Avg ROC-AUC", fmt(row[roc])))
-            if retrains:
-                metrics.append(("Quarterly Retrain Events", str(int(row[retrains]))))
-
-# Artifact inventory
-inventory_paths = [
-    OUT / "model_ablation_summary.csv",
-    OUT / "review_capacity_sensitivity.csv",
-    OUT / "operational_retraining_summary.csv",
-    OUT / "model_comparison_metrics.csv",
-    REPORTS / "model_comparison_summary.md",
-    REPORTS / "operational_backtest_report.md",
-    REPORTS / "card_risk_dashboard_artifact.md",
-]
-inventory = pd.DataFrame([
-    {
-        "artifact": str(p).replace("\\", "/"),
-        "status": "FOUND" if p.exists() else "MISSING",
-        "size_kb": round(p.stat().st_size / 1024, 1) if p.exists() else 0,
-    }
-    for p in inventory_paths
-])
-fig = px.bar(inventory, x="artifact", y="size_kb", color="status", title="Validation and Reporting Artifact Inventory")
-fig.update_layout(xaxis_tickangle=-35)
-sections.append(fig_html("Artifact Inventory", fig))
-
-if not metrics:
-    metrics = [
-        ("Dashboard Status", "Generated"),
-        ("Data Boundary", "Synthetic/offline + public-data aligned"),
-        ("Primary Use", "Card-risk reporting artifact"),
+    # Artifact inventory
+    inventory_paths = [
+        OUT / "model_ablation_summary.csv",
+        OUT / "review_capacity_sensitivity.csv",
+        OUT / "operational_retraining_summary.csv",
+        OUT / "model_comparison_metrics.csv",
+        REPORTS / "model_comparison_summary.md",
+        REPORTS / "operational_backtest_report.md",
+        REPORTS / "card_risk_dashboard_artifact.md",
     ]
+    inventory = pd.DataFrame([
+        {
+            "artifact": str(p).replace("\\", "/"),
+            "status": "FOUND" if p.exists() else "MISSING",
+            "size_kb": round(p.stat().st_size / 1024, 1) if p.exists() else 0,
+        }
+        for p in inventory_paths
+    ])
+    fig = px.bar(inventory, x="artifact", y="size_kb", color="status", title="Validation and Reporting Artifact Inventory")
+    fig.update_layout(xaxis_tickangle=-35)
+    sections.append(fig_html("Artifact Inventory", fig))
 
-metric_html = "\n".join(metric_card(k, v) for k, v in metrics)
-metric_md = pd.DataFrame(metrics, columns=["Metric", "Value"]).to_markdown(index=False)
+    if not metrics:
+        metrics = [
+            ("Dashboard Status", "Generated"),
+            ("Data Boundary", "Synthetic/offline + public-data aligned"),
+            ("Primary Use", "Card-risk reporting artifact"),
+        ]
 
-html = f"""<!DOCTYPE html>
+    metric_html = "\n".join(metric_card(k, v) for k, v in metrics)
+    metric_md = pd.DataFrame(metrics, columns=["Metric", "Value"]).to_markdown(index=False)
+
+    html = f"""<!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
@@ -255,9 +250,7 @@ html = f"""<!DOCTYPE html>
 </html>
 """
 
-HTML_OUT.write_text(html, encoding="utf-8")
-
-md = f"""# Card Risk Portfolio Dashboard Artifact
+    md = f"""# Card Risk Portfolio Dashboard Artifact
 
 This dashboard artifact supports credit-card risk reporting, portfolio monitoring, recession-readiness analysis, review-capacity decisioning, and data-validation communication.
 
@@ -286,8 +279,24 @@ This is a synthetic/offline and public-data-aligned reporting artifact. It does 
 Offline 18-month training and 6-month holdout comparison of static, quarterly and drift-triggered retraining. Quarterly selection reflects validation metrics only, not deployed portfolio performance.
 """
 
-MD_OUT.write_text(md, encoding="utf-8")
+    return html, md
 
-print(f"[OK] Wrote {HTML_OUT}")
-print(f"[OK] Wrote {MD_OUT}")
-print("[OK] Dashboard artifact generation complete.")
+
+def main():
+    DASH_DIR.mkdir(parents=True, exist_ok=True)
+    ablation = read_csv(OUT / "model_ablation_summary.csv")
+    review = read_csv(OUT / "review_capacity_sensitivity.csv")
+    op = read_csv(OUT / "operational_retraining_summary.csv")
+    evidence = read_csv(OUT / "model_comparison_metrics.csv")
+
+    html, md = render_dashboard(ablation, review, op, evidence)
+    HTML_OUT.write_text(html, encoding="utf-8")
+    MD_OUT.write_text(md, encoding="utf-8")
+
+    print(f"[OK] Wrote {HTML_OUT}")
+    print(f"[OK] Wrote {MD_OUT}")
+    print("[OK] Dashboard artifact generation complete.")
+
+
+if __name__ == "__main__":
+    main()

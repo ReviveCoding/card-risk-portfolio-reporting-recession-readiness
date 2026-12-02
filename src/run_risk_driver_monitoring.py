@@ -76,6 +76,47 @@ def _write_report(name: str, text: str) -> None:
     path.write_text(text.strip() + '\n', encoding='utf-8')
 
 
+def _drift_metrics(scored: pd.DataFrame) -> pd.DataFrame:
+    months = sorted(scored['month'].unique())
+    baseline_months = months[:max(1, min(3, len(months)//3))]
+    recent_months = months[-max(1, min(3, len(months)//3)):]
+    baseline = scored[scored['month'].isin(baseline_months)]
+    recent = scored[scored['month'].isin(recent_months)]
+    drift_rows = []
+    for col in ['utilization', 'payment_to_balance_ratio', 'bureau_stress_score', 'credit_health_shift', 'residual_corrected_prob', 'balance']:
+        val = _psi(baseline[col], recent[col])
+        drift_rows.append({
+            'feature': col,
+            'baseline_window': f'{baseline_months[0]} to {baseline_months[-1]}',
+            'recent_window': f'{recent_months[0]} to {recent_months[-1]}',
+            'psi': val,
+            'status': _psi_status(val),
+        })
+    drift = pd.DataFrame(drift_rows)
+    return drift
+
+
+def _monthly_backtest(scored: pd.DataFrame) -> pd.DataFrame:
+    back_rows = []
+    for m, g in scored.groupby('month'):
+        if g['default_next_3m'].nunique() < 2:
+            continue
+        prec, cap = top_capture(g['default_next_3m'], g['residual_corrected_prob'], 0.10)
+        back_rows.append({
+            'month': m,
+            'accounts': len(g),
+            'observed_default_rate': g['default_next_3m'].mean(),
+            'avg_score': g['residual_corrected_prob'].mean(),
+            'brier': brier_score_loss(g['default_next_3m'], g['residual_corrected_prob']),
+            'ece': ece_score(g['default_next_3m'], g['residual_corrected_prob']),
+            'pr_auc': _safe_pr_auc(g['default_next_3m'], g['residual_corrected_prob']),
+            'precision_at_top10pct': prec,
+            'default_capture_at_top10pct': cap,
+        })
+    backtest = pd.DataFrame(back_rows)
+    return backtest
+
+
 def run_risk_driver_monitoring() -> dict[str, pd.DataFrame]:
     scored = pd.read_csv(ROOT / 'data/processed/scored_card_risk_mart.csv')
     cross = pd.read_csv(ROOT / 'data/synthetic/cross_lob_relationships.csv')
@@ -115,22 +156,7 @@ def run_risk_driver_monitoring() -> dict[str, pd.DataFrame]:
     top = drivers.head(12).copy()
     _write_report('risk_driver_decomposition_report.md', '# Risk Driver Decomposition Report\n\n' + top.round(4).to_markdown(index=False) + '\n\nThis report decomposes the latest reporting month by risk drivers used in card-risk monitoring: FICO band, utilization, payment behavior, bureau-tradeline-style stress, relationship depth, product, and state. Expected-loss contribution is proxy-based and uses synthetic account-level data only.')
 
-    months = sorted(scored['month'].unique())
-    baseline_months = months[:max(1, min(3, len(months)//3))]
-    recent_months = months[-max(1, min(3, len(months)//3)):]
-    baseline = scored[scored['month'].isin(baseline_months)]
-    recent = scored[scored['month'].isin(recent_months)]
-    drift_rows = []
-    for col in ['utilization', 'payment_to_balance_ratio', 'bureau_stress_score', 'credit_health_shift', 'residual_corrected_prob', 'balance']:
-        val = _psi(baseline[col], recent[col])
-        drift_rows.append({
-            'feature': col,
-            'baseline_window': f'{baseline_months[0]} to {baseline_months[-1]}',
-            'recent_window': f'{recent_months[0]} to {recent_months[-1]}',
-            'psi': val,
-            'status': _psi_status(val),
-        })
-    drift = pd.DataFrame(drift_rows)
+    drift = _drift_metrics(scored)
     save_csv(drift, 'outputs/drift_monitoring_summary.csv')
     _write_report('monitoring_drift_report.md', '# Monitoring and Drift Report\n\n' + drift.round(4).to_markdown(index=False) + '\n\nPSI thresholds: PASS < 0.10, WATCH < 0.25, REVIEW >= 0.25. `credit_health_shift` is monitored instead of raw Credit Health Timestep because raw timestep naturally increases as a portfolio matures. The report is a monitoring-style artifact for local/public-synthetic demonstration, not a bank production monitoring system.')
 
@@ -153,23 +179,7 @@ def run_risk_driver_monitoring() -> dict[str, pd.DataFrame]:
     save_csv(segment, 'outputs/segment_stability_report.csv')
 
     # Monthly out-of-time style backtesting on scored account-month rows with known target.
-    back_rows = []
-    for m, g in scored.groupby('month'):
-        if g['default_next_3m'].nunique() < 2:
-            continue
-        prec, cap = top_capture(g['default_next_3m'], g['residual_corrected_prob'], 0.10)
-        back_rows.append({
-            'month': m,
-            'accounts': len(g),
-            'observed_default_rate': g['default_next_3m'].mean(),
-            'avg_score': g['residual_corrected_prob'].mean(),
-            'brier': brier_score_loss(g['default_next_3m'], g['residual_corrected_prob']),
-            'ece': ece_score(g['default_next_3m'], g['residual_corrected_prob']),
-            'pr_auc': _safe_pr_auc(g['default_next_3m'], g['residual_corrected_prob']),
-            'precision_at_top10pct': prec,
-            'default_capture_at_top10pct': cap,
-        })
-    backtest = pd.DataFrame(back_rows)
+    backtest = _monthly_backtest(scored)
     save_csv(backtest, 'outputs/backtest_validation_summary.csv')
     if backtest.empty:
         back_md = 'No backtest rows with both positive and negative outcomes were available.'
