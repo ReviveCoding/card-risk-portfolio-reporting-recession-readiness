@@ -10,19 +10,22 @@ from .utils import ROOT, save_csv
 def run_scenario_sensitivity() -> pd.DataFrame:
     df = pd.read_csv(ROOT / 'data/processed/scored_card_risk_mart.csv')
     current = df[df['month'] == df['month'].max()].copy()
+    util = current['utilization']
+    pay = current['payment_to_balance_ratio']
+    bureau = current['bureau_stress_score']
+    utilization_shock = {m: 0.11 * ((util * m).clip(0, 2.0) - util).clip(lower=0)
+                         for m in (1.00, 1.08, 1.18)}
+    payment_shock = {m: 0.16 * (pay - (pay * m).clip(0, 1.0)).clip(lower=0)
+                     for m in (1.00, 0.90, 0.80)}
+    bureau_shock = {m: 0.035 * ((bureau * m).clip(0, 2.0) - bureau).clip(lower=0)
+                    for m in (1.00, 1.20, 1.40)}
+    baseline_loss = (current['residual_corrected_prob'] * current['balance']).sum()
     grid = []
     for unemployment_shock_pp, util_mult, pay_mult, bureau_mult in itertools.product(
-        [0.0, 1.0, 2.5, 3.5], [1.00, 1.08, 1.18], [1.00, 0.90, 0.80], [1.00, 1.20, 1.40]
+        (0.0, 1.0, 2.5, 3.5), utilization_shock, payment_shock, bureau_shock
     ):
-        util = np.clip(current['utilization'] * util_mult, 0, 2.0)
-        pay = np.clip(current['payment_to_balance_ratio'] * pay_mult, 0, 1.0)
-        bureau = np.clip(current['bureau_stress_score'] * bureau_mult, 0, 2.0)
-        shock = (
-            0.018 * unemployment_shock_pp
-            + 0.11 * (util - current['utilization']).clip(lower=0)
-            + 0.16 * (current['payment_to_balance_ratio'] - pay).clip(lower=0)
-            + 0.035 * (bureau - current['bureau_stress_score']).clip(lower=0)
-        )
+        shock = (0.018 * unemployment_shock_pp + utilization_shock[util_mult]
+                 + payment_shock[pay_mult] + bureau_shock[bureau_mult])
         stressed_prob = np.clip(current['residual_corrected_prob'] + shock, 0, 1)
         grid.append({
             'unemployment_shock_pp': unemployment_shock_pp,
@@ -31,7 +34,7 @@ def run_scenario_sensitivity() -> pd.DataFrame:
             'bureau_stress_multiplier': bureau_mult,
             'avg_predicted_severe_dq_rate': float(stressed_prob.mean()),
             'expected_loss_proxy': float((stressed_prob * current['balance'] * 0.55).sum()),
-            'tail_watch_flag': bool((stressed_prob.quantile(.95) > 0.35) or ((stressed_prob * current['balance']).sum() > (current['residual_corrected_prob'] * current['balance']).sum() * 1.5)),
+            'tail_watch_flag': bool((stressed_prob.quantile(.95) > 0.35) or ((stressed_prob * current['balance']).sum() > baseline_loss * 1.5)),
         })
     out = pd.DataFrame(grid)
     save_csv(out, 'outputs/scenario_sensitivity_grid.csv')
