@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, brier_score_loss, roc_auc_score, average_precision_score
+from .portfolio_validation import evaluable_rows
 from .utils import ROOT, save_csv, ece_score, top_capture
 
 
@@ -42,31 +43,17 @@ def run_residual_bias_correction() -> pd.DataFrame:
         .merge(macro[['month', 'unemployment_rate', 'revolving_credit_growth']], on='month', how='left')
     )
     df['base_prob'] = df['segment_rollrate_prob'].fillna(df['static_rollrate_prob']).clip(0, 1)
-    df['residual'] = df['default_next_3m'] - df['base_prob']
-
-    # Time split: train / validation / out-of-time test.
-    months = sorted(df['month'].unique())
-    train_end = max(1, int(len(months) * 0.55))
-    valid_end = max(train_end + 1, int(len(months) * 0.75))
-    train_months = months[:train_end]
-    valid_months = months[train_end:valid_end]
-    test_months = months[valid_end:]
-    if not test_months:
-        test_months = months[-max(1, int(len(months) * 0.25)):]
-        valid_months = months[max(1, len(months) - len(test_months) * 2):len(months) - len(test_months)]
-        train_months = [m for m in months if m not in set(valid_months + test_months)]
-
     features = [
         'utilization', 'payment_to_balance_ratio', 'balance', 'account_age_months',
         'credit_health_timestep', 'bureau_stress_score', 'external_utilization',
         'inquiries_6m', 'external_dq_flag', 'unemployment_rate', 'revolving_credit_growth'
     ]
-    for col in features:
-        df[col] = df[col].fillna(df[col].median())
-
-    train = df[df['month'].isin(train_months)].copy()
-    valid = df[df['month'].isin(valid_months)].copy()
-    test = df[df['month'].isin(test_months)].copy()
+    train = df.loc[df['split'].eq('train') & df['default_next_3m'].notna()]
+    valid = df.loc[df['split'].eq('validation') & df['default_next_3m'].notna()].copy()
+    if train.empty or valid.empty:
+        raise ValueError('Both training and validation need mature outcomes')
+    medians = train[features].median().fillna(0)
+    X = df[features].fillna(medians)
 
     model = RandomForestRegressor(
         n_estimators=120,
@@ -75,12 +62,14 @@ def run_residual_bias_correction() -> pd.DataFrame:
         n_jobs=-1,
         random_state=42,
     )
-    model.fit(train[features], train['residual'])
-    valid['pred_residual_raw'] = model.predict(valid[features])
-    test['pred_residual_raw'] = model.predict(test[features])
+    model.fit(X.loc[train.index], train['default_next_3m'] - train['base_prob'])
+    valid['pred_residual_raw'] = model.predict(X.loc[valid.index])
     alpha = _choose_shrinkage(valid)
-    test['pred_residual'] = alpha * test['pred_residual_raw']
-    test['residual_corrected_prob'] = np.clip(test['base_prob'] + test['pred_residual'], 0, 1)
+    # Only prospective months receive the tuned correction, including the unlabeled tail.
+    prospective = df['split'].isin(['test', 'unobserved'])
+    df.loc[prospective, 'pred_residual'] = alpha * model.predict(X.loc[prospective])
+    df['residual_corrected_prob'] = (df['base_prob'] + df['pred_residual']).clip(0, 1)
+    test = evaluable_rows(df)
 
     base_mae = mean_absolute_error(test['default_next_3m'], test['base_prob'])
     corrected_mae = mean_absolute_error(test['default_next_3m'], test['residual_corrected_prob'])
@@ -93,6 +82,12 @@ def run_residual_bias_correction() -> pd.DataFrame:
 
     rows = [{
         'metric': 'out_of_time_residual_correction',
+        'train_end': train['month'].max(),
+        'validation_start': valid['month'].min(),
+        'validation_end': valid['month'].max(),
+        'test_start': test['month'].min(),
+        'test_end': test['month'].max(),
+        'test_rows': len(test),
         'selected_residual_shrinkage_alpha': alpha,
         'base_mae': base_mae,
         'corrected_mae': corrected_mae,
@@ -116,6 +111,8 @@ def run_residual_bias_correction() -> pd.DataFrame:
 
     ablation_row = pd.DataFrame([{
         'version': 'V5 Residual Bias Correction',
+        'task': 'portfolio_severe_dq_3m',
+        'test_rows': len(test),
         'roc_auc': _safe_auc(roc_auc_score, test['default_next_3m'], test['residual_corrected_prob']),
         'pr_auc': corrected_pr,
         'brier': corrected_brier,
@@ -125,13 +122,7 @@ def run_residual_bias_correction() -> pd.DataFrame:
         'mae': corrected_mae,
     }])
 
-    scored = df.merge(
-        test[['account_id', 'month', 'pred_residual', 'residual_corrected_prob']],
-        on=['account_id', 'month'], how='left'
-    )
-    scored['pred_residual'] = scored['pred_residual'].fillna(0)
-    scored['residual_corrected_prob'] = scored['residual_corrected_prob'].fillna(scored['base_prob']).clip(0, 1)
-    scored.to_csv(ROOT / 'data/processed/scored_card_risk_mart.csv', index=False)
+    df.to_csv(ROOT / 'data/processed/scored_card_risk_mart.csv', index=False)
 
     baseline = pd.read_csv(ROOT / 'outputs/baseline_model_metrics.csv')
     baseline_ab = baseline.rename(columns={'model': 'version'})

@@ -7,6 +7,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import roc_auc_score, average_precision_score, brier_score_loss, mean_absolute_error
+from .portfolio_validation import evaluable_rows, fit_rollrates
 from .utils import ROOT, save_csv, ece_score, top_capture, load_yaml
 
 
@@ -53,10 +54,11 @@ def train_default_baselines() -> pd.DataFrame:
     rf.fit(X_train_full, y_train_full)
     rows.append(_metrics('M2 RandomForest', y_test, rf.predict_proba(X_test)[:,1]))
     metrics_df = pd.DataFrame(rows)
+    metrics_df['task'] = 'synthetic_uci_1m'
+    metrics_df['test_rows'] = len(y_test)
     save_csv(metrics_df, 'outputs/baseline_model_metrics.csv')
-    best_row = metrics_df.sort_values('brier').iloc[0]['model']
-    best_prob = {'M0 Logistic Regression': lr_prob_test, 'M1 Calibrated Logistic Regression': cal_prob, 'M2 RandomForest': rf.predict_proba(X_test)[:,1]}[best_row]
-    dec = pd.DataFrame({'y': y_test.to_numpy(), 'prob': best_prob})
+    # Pre-specify the calibrated score for the calibration plot.
+    dec = pd.DataFrame({'y': y_test.to_numpy(), 'prob': cal_prob})
     dec['risk_decile'] = pd.qcut(dec['prob'].rank(method='first'), 10, labels=False) + 1
     decile = dec.groupby('risk_decile').agg(accounts=('y','size'), observed_default_rate=('y','mean'), avg_predicted_pd=('prob','mean')).reset_index()
     save_csv(decile, 'outputs/risk_decile_calibration.csv')
@@ -67,16 +69,14 @@ def train_rollrate_baselines() -> pd.DataFrame:
     snap = pd.read_csv(ROOT / 'data/synthetic/monthly_card_snapshot.csv').sort_values(['account_id','month'])
     acct = pd.read_csv(ROOT / 'data/synthetic/accounts.csv')
     data = snap.merge(acct[['account_id','fico_band']], on='account_id', how='left')
-    static = data.groupby('delinquency_bucket')['default_next_3m'].mean().to_dict()
-    data['static_rollrate_prob'] = data['delinquency_bucket'].map(static).fillna(data['default_next_3m'].mean())
-    seg = data.groupby(['fico_band','delinquency_bucket'])['default_next_3m'].mean().reset_index().rename(columns={'default_next_3m':'segment_rollrate_prob'})
-    data = data.merge(seg, on=['fico_band','delinquency_bucket'], how='left')
-    data['segment_rollrate_prob'] = data['segment_rollrate_prob'].fillna(data['static_rollrate_prob'])
+    data = fit_rollrates(data)
+    test = evaluable_rows(data)
     rows = []
     for name, col in [('M3 Static Roll-Rate Markov Baseline','static_rollrate_prob'), ('M4 Segment-Conditioned Roll-Rate Baseline','segment_rollrate_prob')]:
-        rows.append(_metrics(name, data['default_next_3m'], data[col]))
-    rr = pd.DataFrame(rows)
+        rows.append(_metrics(name, test['default_next_3m'], test[col]))
+    rr = pd.DataFrame(rows).assign(task='portfolio_severe_dq_3m', test_rows=len(test))
     prev = pd.read_csv(ROOT / 'outputs/baseline_model_metrics.csv')
+    prev = prev.loc[~prev['model'].isin(rr['model'])]
     save_csv(pd.concat([prev, rr], ignore_index=True), 'outputs/baseline_model_metrics.csv')
     data.to_csv(ROOT / 'data/processed/card_risk_analytics_mart.csv', index=False)
     return rr

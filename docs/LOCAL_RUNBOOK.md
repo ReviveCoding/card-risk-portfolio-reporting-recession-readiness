@@ -21,7 +21,7 @@ Expected result:
 
 ```text
 Pipeline complete. See outputs/, figures/, and reports/.
-30 passed
+42 passed
 Project audit PASS
 ```
 

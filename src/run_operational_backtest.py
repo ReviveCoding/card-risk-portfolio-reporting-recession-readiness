@@ -108,9 +108,6 @@ def _build_target(df: pd.DataFrame) -> pd.DataFrame:
         df,
         [
             "target",
-            "default",
-            "default_flag",
-            "is_default",
             "next_default",
             "default_next_month",
             "dq30_next_month",
@@ -119,7 +116,7 @@ def _build_target(df: pd.DataFrame) -> pd.DataFrame:
         ],
     )
     if existing_target is not None:
-        df["_op_target"] = pd.to_numeric(df[existing_target], errors="coerce").fillna(0).astype(int)
+        df["_op_target"] = pd.to_numeric(df[existing_target], errors="coerce")
         return df[df["_op_target"].isin([0, 1])].copy()
 
     acct_col = _find_col(df, ["account_id", "customer_id", "acct_id"])
@@ -134,71 +131,36 @@ def _build_target(df: pd.DataFrame) -> pd.DataFrame:
         ],
     )
 
-    if acct_col is not None and dq_col is not None:
-        tmp = df.copy()
-        tmp["_dq_num"] = tmp[dq_col].map(_dq_to_numeric)
-        tmp = tmp.sort_values([acct_col, "_op_month"])
-        tmp["_next_dq_num"] = tmp.groupby(acct_col)["_dq_num"].shift(-1)
-        tmp["_op_target"] = (tmp["_next_dq_num"] >= 1).astype(float)
-        tmp = tmp[tmp["_next_dq_num"].notna()].copy()
-        tmp["_op_target"] = tmp["_op_target"].astype(int)
-        return tmp
-
-    chargeoff_col = _find_col(df, ["chargeoff_proxy", "charge_off_proxy", "chargeoff_flag"])
-    if chargeoff_col is not None:
-        df["_op_target"] = (pd.to_numeric(df[chargeoff_col], errors="coerce").fillna(0) > 0).astype(int)
-        return df
-
-    dq30_col = _find_col(df, ["dq30_plus_flag", "dq30_plus", "is_dq30_plus"])
-    if dq30_col is not None:
-        df["_op_target"] = (pd.to_numeric(df[dq30_col], errors="coerce").fillna(0) > 0).astype(int)
-        return df
-
-    raise ValueError("Could not infer operational target. Need a default/DQ/chargeoff label column.")
+    if acct_col is None:
+        raise ValueError("A next-month target or an account key is required")
+    tmp = df.sort_values([acct_col, "_op_month"]).copy()
+    if tmp.duplicated([acct_col, "_op_month"]).any():
+        raise ValueError("Duplicate account-month")
+    if dq_col is not None:
+        current = tmp[dq_col].map(_dq_to_numeric)
+    else:
+        flag = _find_col(tmp, ["dq30_plus_flag", "dq30_plus", "is_dq30_plus",
+                               "chargeoff_proxy", "charge_off_proxy", "chargeoff_flag"])
+        if flag is None:
+            raise ValueError("A delinquency state or next-month outcome is required")
+        current = pd.to_numeric(tmp[flag], errors="coerce")
+    month = pd.to_datetime(tmp["_op_month"]).dt.to_period("M")
+    next_state = current.groupby(tmp[acct_col]).shift(-1)
+    consecutive = month.groupby(tmp[acct_col]).shift(-1) == month + 1
+    tmp["_op_target"] = (next_state >= 1).astype(int)
+    return tmp.loc[consecutive & next_state.notna()].copy()
 
 
 def _feature_columns(df: pd.DataFrame) -> Tuple[List[str], List[str]]:
-    banned_keywords = [
-        "target",
-        "default",
-        "future",
-        "next",
-        "label",
-        "chargeoff_next",
-        "_op_target",
-        "_next_dq_num",
+    # Explicitly exclude simulator internals, fitted scores and realized residuals.
+    numeric = [
+        "account_age_months", "balance", "purchase_amount", "payment_amount",
+        "credit_limit", "utilization", "payment_to_balance_ratio", "external_utilization",
+        "total_tradelines", "inquiries_6m", "external_dq_flag", "bureau_stress_score",
+        "unemployment_rate", "revolving_credit_growth",
     ]
-    banned_exact = {
-        "_op_month",
-        "_dq_num",
-        "_next_dq_num",
-    }
-    id_like = ["account_id", "customer_id", "acct_id"]
-
-    cols = []
-    for c in df.columns:
-        lc = c.lower()
-        if c in banned_exact:
-            continue
-        if any(k in lc for k in banned_keywords):
-            continue
-        if any(k == lc for k in id_like):
-            continue
-        if lc in ["month", "report_month", "snapshot_month", "as_of_month", "period", "quarter"]:
-            continue
-        cols.append(c)
-
-    numeric_cols = []
-    categorical_cols = []
-    for c in cols:
-        if pd.api.types.is_numeric_dtype(df[c]):
-            numeric_cols.append(c)
-        else:
-            nunique = df[c].nunique(dropna=True)
-            if nunique <= 50:
-                categorical_cols.append(c)
-
-    return numeric_cols, categorical_cols
+    categorical = ["delinquency_bucket", "fico_band", "income_band", "product_type", "state"]
+    return [c for c in numeric if c in df], [c for c in categorical if c in df]
 
 
 def _build_model(numeric_cols: List[str], categorical_cols: List[str]) -> Pipeline:
@@ -245,12 +207,15 @@ def _safe_metrics(y_true: np.ndarray, score: np.ndarray) -> Dict[str, float]:
     return out
 
 
-def _review_metrics(y_true: np.ndarray, score: np.ndarray, capacity: float) -> Dict[str, float]:
+def _review_metrics(y_true: np.ndarray, score: np.ndarray, capacity: float, months=None) -> Dict[str, float]:
     n = len(y_true)
-    k = max(1, int(round(n * capacity)))
-    idx = np.argsort(-score)[:k]
     selected = np.zeros(n, dtype=bool)
-    selected[idx] = True
+    if months is None:
+        months = np.zeros(n)
+    for month in np.unique(months):
+        rows = np.flatnonzero(months == month)
+        k = max(1, int(len(rows) * capacity))
+        selected[rows[np.argsort(-score[rows], kind="stable")[:k]]] = True
 
     positives = y_true == 1
     selected_pos = int((selected & positives).sum())
@@ -284,6 +249,7 @@ def _psi(expected: np.ndarray, actual: np.ndarray, bins: int = 10) -> float:
     if len(cuts) <= 2:
         return 0.0
 
+    cuts[0], cuts[-1] = -np.inf, np.inf
     e_counts, _ = np.histogram(expected, bins=cuts)
     a_counts, _ = np.histogram(actual, bins=cuts)
     e_pct = np.maximum(e_counts / max(e_counts.sum(), 1), 1e-6)
@@ -400,7 +366,7 @@ def run_operational_backtest(train_months: int, test_months: int, psi_threshold:
     df = _load_mart()
     df, month_col = _normalize_month(df)
     df = _build_target(df)
-    df = df.sort_values(month_col).reset_index(drop=True)
+    df = df.sort_values(month_col, kind="stable").reset_index(drop=True)
 
     months = sorted(df[month_col].unique())
     if len(months) < train_months + test_months:
@@ -442,7 +408,7 @@ def run_operational_backtest(train_months: int, test_months: int, psi_threshold:
         y = part["_op_target"].to_numpy()
         for score_col in ["score", "stress_weighted_score"]:
             for cap in [0.02, 0.05, 0.10, 0.15, 0.20, 0.30]:
-                m = _review_metrics(y, part[score_col].to_numpy(), cap)
+                m = _review_metrics(y, part[score_col].to_numpy(), cap, part["_op_month"].to_numpy())
                 review_rows.append(
                     {
                         "policy": policy,
@@ -502,7 +468,7 @@ def run_operational_backtest(train_months: int, test_months: int, psi_threshold:
     report.append("# Operational Backtest Report\n")
     report.append(
         f"Backtest design: train window = {train_months} months, test window = {test_months} months. "
-        "The experiment compares static, quarterly retraining, and drift-triggered retraining policies under time-ordered operational validation.\n"
+        "Predict next-month DQ30+ status, including persistent delinquency and charge-offs. At each month-end, prior one-month targets have matured. Each policy uses observed snapshot features and a separate review budget per month.\n"
     )
     report.append("## Retraining Policy Summary\n")
     report.append(summary.round(4).to_markdown(index=False))

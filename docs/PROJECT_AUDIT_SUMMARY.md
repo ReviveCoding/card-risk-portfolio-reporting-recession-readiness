@@ -13,7 +13,7 @@ This repository is designed as an offline, public/synthetic, SQL-first card-risk
 ## Latest verified local run
 
 - `make run`: passed.
-- `make test`: 30 tests passed.
+- `make test`: 42 tests passed.
 - `make audit`: passed.
 - Release gate: PASS.
 - Small-data smoke validation: 500 accounts x 12 months, PASS.

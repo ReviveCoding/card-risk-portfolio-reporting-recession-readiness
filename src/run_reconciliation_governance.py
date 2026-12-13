@@ -48,7 +48,7 @@ def run_reconciliation_governance() -> dict[str, pd.DataFrame]:
         {'source_name': 'FRED DRCCLACBS', 'source_type': 'public aggregate sample/fallback', 'project_use': 'credit-card delinquency benchmark alignment', 'not_used_for': 'account-level label or bank portfolio microdata'},
         {'source_name': 'FRED CORCCACBS', 'source_type': 'public aggregate sample/fallback', 'project_use': 'credit-card charge-off benchmark alignment', 'not_used_for': 'account-level charge-off record'},
         {'source_name': 'Philadelphia Fed Large Bank Credit Card aggregate sample', 'source_type': 'public aggregate sample/fallback', 'project_use': 'large-bank card utilization/payment/performance context', 'not_used_for': 'FR Y-14M microdata'},
-        {'source_name': 'UCI Default of Credit Card Clients sample', 'source_type': 'public account-level benchmark sample/fallback', 'project_use': 'default-risk modeling benchmark', 'not_used_for': 'U.S. consumer-bank production portfolio'},
+        {'source_name': 'UCI-style sample', 'source_type': 'synthetic simulation', 'project_use': 'default-risk modeling benchmark', 'not_used_for': 'U.S. consumer-bank production portfolio'},
         {'source_name': 'Synthetic account-level card mart', 'source_type': 'synthetic simulation', 'project_use': 'internal-style SQL reporting, bureau-proxy, cross-LOB, review-routing workflow', 'not_used_for': 'real customer/bureau/bank decisioning'},
     ])
     save_csv(sources, 'outputs/source_inventory.csv')

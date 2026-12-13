@@ -1,6 +1,6 @@
 from __future__ import annotations
 import pandas as pd
-from .utils import ROOT
+from .utils import ROOT, load_yaml
 
 
 def _fmt_pct(x):
@@ -16,6 +16,15 @@ def _write(name: str, text: str) -> None:
     p.write_text(text.strip() + "\n", encoding='utf-8')
 
 
+def _calibration_passes(models: pd.DataFrame, threshold: float) -> bool:
+    # The review policy consumes V5. A different model's ECE cannot clear this gate.
+    candidate = models.loc[models['version'].eq('V5 Residual Bias Correction')]
+    if len(candidate) != 1 or 'ece' not in candidate:
+        return False
+    ece = pd.to_numeric(candidate['ece'], errors='coerce').iloc[0]
+    return bool(pd.notna(ece) and 0 <= ece <= threshold)
+
+
 def generate_reports() -> None:
     kpi = pd.read_csv(ROOT / 'outputs/portfolio_kpi_monthly.csv')
     latest = kpi.iloc[-1]
@@ -27,8 +36,8 @@ def generate_reports() -> None:
     align = pd.read_csv(ROOT / 'outputs/public_benchmark_alignment_summary.csv')
     critical_fails = validation[(validation['severity']=='CRITICAL') & (validation['status']=='FAIL')]
     scenario_pass = bool(scenarios['core_scenario_monotonicity_pass'].iloc[0])
-    min_ece = models['ece'].dropna().min() if 'ece' in models else 0
-    align_mae = align['mean_abs_error'].max()
+    thresholds = load_yaml('config/scenario_config.yaml')['release_thresholds']
+    calibrated = _calibration_passes(models, thresholds['max_ece_review'])
     align_review = bool((align.get('status', pd.Series(['PASS'])) == 'REVIEW').any())
     release = 'PASS'
     reasons = []
@@ -38,7 +47,7 @@ def generate_reports() -> None:
         release = 'BLOCK'; reasons.append('scenario monotonicity failure')
     if align_review and release != 'BLOCK':
         release = 'REVIEW'; reasons.append('public benchmark alignment warning')
-    if min_ece > 0.15 and release != 'BLOCK':
+    if not calibrated and release != 'BLOCK':
         release = 'REVIEW'; reasons.append('model calibration warning')
     if not reasons:
         reasons.append('all critical checks passed')
@@ -67,7 +76,7 @@ The framework identifies risk pressure from utilization growth, deteriorating pa
 
 ## Decision recommendation
 
-Use the SQL reporting pack for recurring portfolio monitoring, use the residual-corrected score for out-of-time severe-delinquency risk ranking, and use the asymmetric risk-boundary routing layer when review capacity must balance risk capture against review burden.
+Compare the segment baseline and residual correction on the same test months. Review both queues at fixed capacity before drawing conclusions about routing.
 ''')
 
     _write('sql_reporting_pack.md', '''
@@ -131,7 +140,7 @@ Provide a Tableau-ready dashboard design for recurring card-risk portfolio monit
 - `figures/dashboard_recession_scenario.png`
 """
     _write('tableau_dashboard_spec.md', tableau_spec)
-    _write('model_validation_report.md', '# Model Validation Report\n\n' + models.round(4).to_markdown(index=False) + '\n\nMetrics emphasize calibration, PR-AUC, Precision@Top10%, default capture, and MAE rather than ROC-AUC alone.')
+    _write('model_validation_report.md', '# Model Validation Report\n\n' + models.round(4).to_markdown(index=False) + '\n\nCompare models within a task only. M0 through M2 use the synthetic UCI-style sample. M3, M4 and V5 share the same three-month portfolio holdout. The release calibration check applies to V5.')
     _write('residual_bias_correction_report.md', '# Residual Bias Correction Report\n\n' + residual.round(4).to_markdown(index=False) + '\n\nThe residual layer learns errors from a structured segment-conditioned roll-rate path and applies a validation-selected shrinkage weight before adding the correction to the expected risk path. Probability quality is evaluated with MAE/Brier/ECE, while risk-ranking utility is evaluated with PR-AUC, Precision@Top10%, and default capture. The report intentionally documents tradeoffs instead of assuming every metric must improve.')
     _write('risk_boundary_review_routing_report.md', '# Risk Boundary Review Routing Report\n\n' + queue.round(4).to_markdown(index=False) + '\n\nThe asymmetric routing layer first inflates the candidate review set using weak but informative risk signals, then deflates/re-ranks the queue using residual-corrected risk scores.')
     _write('recession_readiness_report.md', '# Recession Readiness Report\n\n' + scenarios.round(4).to_markdown(index=False) + '\n\nScenario outputs compare baseline, mild, severe, high-utilization, payment deterioration, and combined tail stress conditions.')
@@ -149,11 +158,13 @@ Public aggregate datasets are used for market context and benchmark alignment. S
 
 ## Modeling boundary
 
-Vanilla baselines include logistic regression, calibrated logistic regression, HistGradientBoosting, static roll-rate, and segment-conditioned roll-rate. Specialty enhancements include Credit Health Timestep, residual bias correction, and asymmetric risk-boundary review routing.
+M0 through M2 fit logistic regression, calibrated logistic regression and random forest to a generated one-month default sample. M3, M4 and V5 predict any DQ60, DQ90 or charge-off state over the next three months, including persistence. These scores measure future status and do not estimate new defaults alone.
+
+The portfolio split leaves three months after each training and validation window for labels to mature. The last three snapshots have unknown outcomes. Roll-rates, Credit Health Timestep scaling and imputation use training data. Residual training excludes each account from its own group rates. Validation selects shrinkage. The held-out comparison uses the same account-months for all three scores. Queues use the latest mature test month with ties resolved by account ID.
 
 ## Limitations
 
-The synthetic portfolio does not represent an actual bank portfolio. Public aggregate data cannot validate account-level behavior. The UCI benchmark is a public Taiwan default dataset and should not be interpreted as a U.S. consumer-bank production portfolio.
+The synthetic portfolio does not represent an actual bank portfolio. Public aggregate data cannot validate account-level behavior. The pipeline generates a UCI-style sample and reads no UCI microdata.
 ''')
     _write('mock_regulator_response.md', f'''
 # Mock Regulator-Style Response
