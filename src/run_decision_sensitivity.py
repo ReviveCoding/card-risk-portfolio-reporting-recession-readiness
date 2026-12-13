@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
 
+from .portfolio_validation import latest_evaluable_month
+from .run_risk_boundary_routing import queue_flags
 from .utils import ROOT, save_csv, load_yaml
 
 
@@ -19,6 +20,7 @@ def _eval_selection(df: pd.DataFrame, selected: pd.Series, label: str, capacity_
     exposure_recall = float((exposure[selected] * y[selected]).sum() / max((exposure * y).sum(), 1))
     return {
         'strategy': label,
+        'month': df['month'].iloc[0],
         'capacity_rate': capacity_rate,
         'review_queue_size': int(selected.sum()),
         'review_rate': float(selected.mean()),
@@ -32,30 +34,12 @@ def _eval_selection(df: pd.DataFrame, selected: pd.Series, label: str, capacity_
     }
 
 
-def _latest_evaluable_month(df: pd.DataFrame) -> pd.DataFrame:
-    # Use the latest month with enough forward outcome variation for meaningful queue validation.
-    for m in sorted(df['month'].unique(), reverse=True):
-        g = df[df['month'] == m].copy()
-        if g['default_next_3m'].nunique() >= 2 and g['default_next_3m'].sum() > 0:
-            return g
-    return df[df['month'] == df['month'].max()].copy()
-
-
 def run_decision_sensitivity() -> dict[str, pd.DataFrame]:
     cfg = load_yaml('config/model_config.yaml')['models']
     near_band = float(cfg.get('asymmetric_risk_boundary', {}).get('near_threshold_band', 0.05))
     weak_min = int(cfg.get('asymmetric_risk_boundary', {}).get('weak_signal_min_count', 2))
     df = pd.read_csv(ROOT / 'data/processed/scored_card_risk_mart.csv')
-    current = _latest_evaluable_month(df)
-    current = current.copy()
-    weak_signal_count = (
-        (current['utilization'] >= current['utilization'].quantile(.80)).astype(int)
-        + (current['payment_to_balance_ratio'] <= current['payment_to_balance_ratio'].quantile(.20)).astype(int)
-        + (current['bureau_stress_score'] >= current['bureau_stress_score'].quantile(.80)).astype(int)
-        + (current['delinquency_bucket'].isin(['DQ30', 'DQ60', 'DQ90', 'CHARGEOFF'])).astype(int)
-    )
-    current['weak_signal_count'] = weak_signal_count
-
+    current = latest_evaluable_month(df)
     capacities = [0.05, 0.10, 0.15, 0.20, 0.30]
     rows = []
     detail_rows = []
@@ -63,16 +47,11 @@ def run_decision_sensitivity() -> dict[str, pd.DataFrame]:
         k = max(1, int(len(current) * cap))
         base_thresh = current['base_prob'].nlargest(k).min()
         corr_thresh = current['residual_corrected_prob'].nlargest(k).min()
-        base_sel = current['base_prob'] >= base_thresh
-        corrected_sel = current['residual_corrected_prob'] >= corr_thresh
-        near = current['base_prob'] >= max(0, base_thresh - near_band)
-        inflated = base_sel | (near & (current['weak_signal_count'] >= weak_min))
-        pool = current[inflated].copy()
-        if len(pool) >= k:
-            arbc_ids = set(pool.nlargest(k, 'residual_corrected_prob')['account_id'])
-        else:
-            arbc_ids = set(pool['account_id']) | set(current.nlargest(k-len(pool), 'residual_corrected_prob')['account_id'])
-        arbc_sel = current['account_id'].isin(arbc_ids)
+        flags = queue_flags(current, k, near_band, weak_min)
+        base_sel = flags['baseline_pd_threshold']
+        corrected_sel = current.index.isin(current['residual_corrected_prob'].nlargest(k).index)
+        inflated = flags['inflated_review_queue']
+        arbc_sel = flags['arbc_review_queue']
         # Stress-weighted review uses severe scenario sensitivity as a decision overlay, not a new PD model.
         stress_score = (
             current['residual_corrected_prob']
@@ -81,7 +60,7 @@ def run_decision_sensitivity() -> dict[str, pd.DataFrame]:
             + 0.03 * (current['bureau_stress_score'] >= current['bureau_stress_score'].quantile(.85)).astype(float)
         ).clip(0, 1)
         stress_thresh = stress_score.nlargest(k).min()
-        stress_sel = stress_score >= stress_thresh
+        stress_sel = current.index.isin(stress_score.nlargest(k).index)
         rows += [
             _eval_selection(current, base_sel, 'baseline_pd_threshold', cap),
             _eval_selection(current, corrected_sel, 'residual_corrected_threshold', cap),
@@ -96,9 +75,10 @@ def run_decision_sensitivity() -> dict[str, pd.DataFrame]:
     save_csv(sensitivity, 'outputs/review_capacity_sensitivity.csv')
     save_csv(thresholds, 'outputs/review_threshold_sensitivity.csv')
 
-    best_by_cap = sensitivity.sort_values(['capacity_rate', 'risk_review_f1'], ascending=[True, False]).groupby('capacity_rate').head(1)
+    bounded = sensitivity.loc[sensitivity['strategy'] != 'inflated_risk_boundary']
+    best_by_cap = bounded.sort_values(['capacity_rate', 'risk_review_f1'], ascending=[True, False]).groupby('capacity_rate').head(1)
     report = '# Review Capacity Sensitivity Report\n\n'
-    report += 'This report evaluates review-queue decisions across capacity rates, separating model ranking from operational review capacity. It helps defend why a single 10% threshold is not the only valid operating point.\n\n'
+    report += 'This report evaluates review-queue decisions across capacity rates, separating model ranking from operational review capacity. Only fixed-size queues are ranked. The inflated pool shows candidate counts before re-ranking.\n\n'
     report += '## Best strategy by capacity\n\n' + best_by_cap.round(4).to_markdown(index=False) + '\n\n'
     report += '## Full sensitivity table\n\n' + sensitivity.round(4).to_markdown(index=False)
     (ROOT / 'reports/review_capacity_sensitivity_report.md').write_text(report + '\n', encoding='utf-8')

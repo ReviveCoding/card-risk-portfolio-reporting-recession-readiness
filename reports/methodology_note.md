@@ -10,8 +10,10 @@ Public aggregate datasets are used for market context and benchmark alignment. S
 
 ## Modeling boundary
 
-Vanilla baselines include logistic regression, calibrated logistic regression, HistGradientBoosting, static roll-rate, and segment-conditioned roll-rate. Specialty enhancements include Credit Health Timestep, residual bias correction, and asymmetric risk-boundary review routing.
+M0 through M2 fit logistic regression, calibrated logistic regression and random forest to a generated one-month default sample. M3, M4 and V5 predict any DQ60, DQ90 or charge-off state over the next three months, including persistence. These scores measure future status and do not estimate new defaults alone.
+
+The portfolio split leaves three months after each training and validation window for labels to mature. The last three snapshots have unknown outcomes. Roll-rates, Credit Health Timestep scaling and imputation use training data. Residual training excludes each account from its own group rates. Validation selects shrinkage. The held-out comparison uses the same account-months for all three scores. Queues use the latest mature test month with ties resolved by account ID.
 
 ## Limitations
 
-The synthetic portfolio does not represent an actual bank portfolio. Public aggregate data cannot validate account-level behavior. The UCI benchmark is a public Taiwan default dataset and should not be interpreted as a U.S. consumer-bank production portfolio.
+The synthetic portfolio does not represent an actual bank portfolio. Public aggregate data cannot validate account-level behavior. The pipeline generates a UCI-style sample and reads no UCI microdata.

@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 from .utils import load_yaml, month_range, month_to_quarter, save_csv, ensure_dirs
 from .ingest_public_data import create_sample_public_data
+from .portfolio_validation import forward_outcomes
 
 FICO_BANDS = ['subprime','near_prime','prime','super_prime']
 DQ_ORDER = ['CURRENT','DQ30','DQ60','DQ90','CHARGEOFF']
@@ -150,15 +151,8 @@ def generate_synthetic_card_portfolio(accounts: int | None = None, months: int |
         prev_bucket = new_bucket; prev_util = util
     snap = pd.concat(snapshot_rows, ignore_index=True)
     bureau = pd.concat(bureau_rows, ignore_index=True)
-    snap['dq_severe_flag'] = snap['delinquency_bucket'].isin(['DQ60','DQ90','CHARGEOFF']).astype(int)
-    snap['default_next_3m'] = 0
-    for _, g in snap.groupby('account_id', sort=False):
-        vals = g['dq_severe_flag'].to_numpy()
-        future = np.zeros(len(vals), dtype=int)
-        for i in range(len(vals)):
-            future[i] = int(vals[i+1:min(i+4, len(vals))].max() if i+1 < len(vals) else 0)
-        snap.loc[g.index, 'default_next_3m'] = future
-    save_csv(snap.drop(columns=['dq_severe_flag']), 'data/synthetic/monthly_card_snapshot.csv')
+    snap['default_next_3m'] = forward_outcomes(snap)
+    save_csv(snap, 'data/synthetic/monthly_card_snapshot.csv')
     save_csv(bureau, 'data/synthetic/bureau_tradeline_proxy.csv')
 
 

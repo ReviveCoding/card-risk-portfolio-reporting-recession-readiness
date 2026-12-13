@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import brier_score_loss, average_precision_score
 
+from .portfolio_validation import evaluable_rows
 from .utils import ROOT, save_csv, ece_score, top_capture
 
 
@@ -98,9 +99,7 @@ def _drift_metrics(scored: pd.DataFrame) -> pd.DataFrame:
 
 def _monthly_backtest(scored: pd.DataFrame) -> pd.DataFrame:
     back_rows = []
-    for m, g in scored.groupby('month'):
-        if g['default_next_3m'].nunique() < 2:
-            continue
+    for m, g in evaluable_rows(scored).groupby('month'):
         prec, cap = top_capture(g['default_next_3m'], g['residual_corrected_prob'], 0.10)
         back_rows.append({
             'month': m,
@@ -109,7 +108,7 @@ def _monthly_backtest(scored: pd.DataFrame) -> pd.DataFrame:
             'avg_score': g['residual_corrected_prob'].mean(),
             'brier': brier_score_loss(g['default_next_3m'], g['residual_corrected_prob']),
             'ece': ece_score(g['default_next_3m'], g['residual_corrected_prob']),
-            'pr_auc': _safe_pr_auc(g['default_next_3m'], g['residual_corrected_prob']),
+            'pr_auc': _safe_pr_auc(g['default_next_3m'], g['residual_corrected_prob']) if g['default_next_3m'].nunique() > 1 else np.nan,
             'precision_at_top10pct': prec,
             'default_capture_at_top10pct': cap,
         })
@@ -154,13 +153,13 @@ def run_risk_driver_monitoring() -> dict[str, pd.DataFrame]:
     save_csv(drivers, 'outputs/risk_driver_decomposition.csv')
 
     top = drivers.head(12).copy()
-    _write_report('risk_driver_decomposition_report.md', '# Risk Driver Decomposition Report\n\n' + top.round(4).to_markdown(index=False) + '\n\nThis report decomposes the latest reporting month by risk drivers used in card-risk monitoring: FICO band, utilization, payment behavior, bureau-tradeline-style stress, relationship depth, product, and state. Expected-loss contribution is proxy-based and uses synthetic account-level data only.')
+    _write_report('risk_driver_decomposition_report.md', '# Risk Driver Decomposition Report\n\n' + top.round(4).to_markdown(index=False) + '\n\nThis report decomposes the latest reporting month by risk drivers used in card-risk monitoring: FICO band, utilization, payment behavior, bureau-tradeline-style stress, relationship depth, product, and state. Expected loss uses synthetic balances. The latest three-month outcome is still unknown.')
 
-    drift = _drift_metrics(scored)
+    drift = _drift_metrics(scored.loc[scored['residual_corrected_prob'].notna()])
     save_csv(drift, 'outputs/drift_monitoring_summary.csv')
     _write_report('monitoring_drift_report.md', '# Monitoring and Drift Report\n\n' + drift.round(4).to_markdown(index=False) + '\n\nPSI thresholds: PASS < 0.10, WATCH < 0.25, REVIEW >= 0.25. `credit_health_shift` is monitored instead of raw Credit Health Timestep because raw timestep naturally increases as a portfolio matures. The report is a monitoring-style artifact for local/public-synthetic demonstration, not a bank production monitoring system.')
 
-    stability = scored.groupby(['month', 'fico_band']).agg(
+    stability = evaluable_rows(scored).groupby(['month', 'fico_band']).agg(
         accounts=('account_id', 'nunique'),
         observed_default_rate=('default_next_3m', 'mean'),
         avg_score=('residual_corrected_prob', 'mean'),
@@ -181,11 +180,8 @@ def run_risk_driver_monitoring() -> dict[str, pd.DataFrame]:
     # Monthly out-of-time style backtesting on scored account-month rows with known target.
     backtest = _monthly_backtest(scored)
     save_csv(backtest, 'outputs/backtest_validation_summary.csv')
-    if backtest.empty:
-        back_md = 'No backtest rows with both positive and negative outcomes were available.'
-    else:
-        back_md = backtest.tail(8).round(4).to_markdown(index=False)
-    _write_report('backtesting_validation_report.md', '# Backtesting Validation Report\n\n' + back_md + '\n\nBacktesting summarizes monthly scoring behavior using known synthetic forward outcomes. It emphasizes calibration and top-capacity capture rather than accuracy alone.')
+    back_md = backtest.tail(8).round(4).to_markdown(index=False)
+    _write_report('backtesting_validation_report.md', '# Backtesting Validation Report\n\n' + back_md + '\n\nBacktesting covers test months with all three subsequent monthly states observed. It emphasizes calibration and top-capacity capture rather than accuracy alone.')
 
     # Data dictionary for reporting and interview defense.
     dictionary = pd.DataFrame([

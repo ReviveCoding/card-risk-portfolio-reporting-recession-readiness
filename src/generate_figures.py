@@ -158,6 +158,7 @@ def generate_figures() -> None:
     # Review capacity sensitivity figure.
     try:
         sens = pd.read_csv(ROOT / 'outputs/review_capacity_sensitivity.csv')
+        sens = sens.loc[sens['strategy'] != 'inflated_risk_boundary']
         pivot_sens = sens.pivot_table(index='capacity_rate', columns='strategy', values='risk_review_f1', aggfunc='mean')
         plt.figure(figsize=(9, 5))
         for col in pivot_sens.columns:

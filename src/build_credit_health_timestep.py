@@ -16,10 +16,12 @@ def build_credit_health_timestep() -> pd.DataFrame:
     df['utilization_trend_3m'] = df.groupby('account_id')['utilization'].diff(3).fillna(0)
     df['payment_trend_3m'] = df.groupby('account_id')['payment_to_balance_ratio'].diff(3).fillna(0)
     df['dq_score'] = df['delinquency_bucket'].map(DQ_SCORE).fillna(0)
-    # Normalize key behavior signals.
+    # Freeze scaling at the training cutoff for every validation and test month.
+    training = df['split'].eq('train')
     def norm(s):
-        denom = s.std(ddof=0)
-        return (s - s.mean()) / (denom if denom and denom > 0 else 1)
+        ref = s[training]
+        denom = ref.std(ddof=0)
+        return (s - ref.mean()) / (denom if denom and denom > 0 else 1)
     risk_age_shift_raw = (
         cfg['utilization_weight'] * norm(df['utilization'] + df['utilization_trend_3m'].clip(lower=0))
         + cfg['payment_weight'] * norm((-df['payment_to_balance_ratio']) + (-df['payment_trend_3m']).clip(lower=0))
@@ -32,7 +34,7 @@ def build_credit_health_timestep() -> pd.DataFrame:
     out = df[['account_id','month','account_age_months','credit_health_timestep','utilization','payment_to_balance_ratio','bureau_stress_score','dq_score','default_next_3m']]
     save_csv(out, 'outputs/credit_health_timestep_features.csv')
     # Update processed mart with CHT.
-    base = pd.read_csv(ROOT / 'data/processed/card_risk_analytics_mart.csv')
+    base = mart.drop(columns='credit_health_timestep', errors='ignore')
     base = base.merge(out[['account_id','month','credit_health_timestep']], on=['account_id','month'], how='left')
     base.to_csv(ROOT / 'data/processed/card_risk_analytics_mart.csv', index=False)
     return out

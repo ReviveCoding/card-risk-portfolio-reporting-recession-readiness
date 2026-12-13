@@ -1,7 +1,7 @@
 from __future__ import annotations
-import numpy as np
 import pandas as pd
-from .utils import ROOT, save_csv
+from .portfolio_validation import latest_evaluable_month
+from .utils import ROOT, save_csv, load_yaml
 
 
 def _eval_queue(name: str, df: pd.DataFrame, flag_col: str) -> dict:
@@ -18,6 +18,7 @@ def _eval_queue(name: str, df: pd.DataFrame, flag_col: str) -> dict:
     over_review_rate = ((selected) & (y == 0)).sum() / max(selected.sum(), 1)
     return {
         'strategy': name,
+        'month': df['month'].iloc[0],
         'review_queue_size': int(selected.sum()),
         'review_rate': float(selected.mean()),
         'review_precision': float(review_precision),
@@ -29,36 +30,33 @@ def _eval_queue(name: str, df: pd.DataFrame, flag_col: str) -> dict:
     }
 
 
-def run_risk_boundary_routing() -> pd.DataFrame:
-    df = pd.read_csv(ROOT / 'data/processed/scored_card_risk_mart.csv')
-    # Use latest fully scored month to emulate current reporting queue.
-    latest = df['month'].max()
-    current = df[df['month'] == latest].copy()
-    if current['default_next_3m'].sum() == 0:
-        # Use latest month with observed next-3m outcomes if final month has no forward outcome by construction.
-        candidates = [m for m in sorted(df['month'].unique()) if df[df['month'] == m]['default_next_3m'].sum() > 0]
-        if candidates:
-            current = df[df['month'] == candidates[-1]].copy()
-    k = max(1, int(len(current) * 0.10))
-    base_thresh = current['base_prob'].nlargest(k).min()
-    corr_thresh = current['residual_corrected_prob'].nlargest(k).min()
-    current['baseline_pd_threshold'] = current['base_prob'] >= base_thresh
+def queue_flags(current: pd.DataFrame, k: int, near_band: float, weak_min: int) -> pd.DataFrame:
+    # The latest evaluable month is ordered by account ID to break score ties.
+    current = current.sort_values('account_id').copy()
+    top = current['base_prob'].nlargest(k)
+    current['baseline_pd_threshold'] = current.index.isin(top.index)
     weak_signal_count = (
         (current['utilization'] >= current['utilization'].quantile(.80)).astype(int)
         + (current['payment_to_balance_ratio'] <= current['payment_to_balance_ratio'].quantile(.20)).astype(int)
         + (current['bureau_stress_score'] >= current['bureau_stress_score'].quantile(.80)).astype(int)
         + (current['delinquency_bucket'].isin(['DQ30','DQ60','DQ90','CHARGEOFF'])).astype(int)
     )
-    near_threshold = current['base_prob'] >= max(0, base_thresh - 0.05)
-    inflated = current['baseline_pd_threshold'] | (near_threshold & (weak_signal_count >= 2))
+    near_threshold = current['base_prob'] >= max(0, top.min() - near_band)
+    inflated = current['baseline_pd_threshold'] | (near_threshold & (weak_signal_count >= weak_min))
     current['inflated_review_queue'] = inflated
     # Bias-corrected deflation: keep capacity by residual-corrected score after inflation.
-    pool = current[inflated].copy()
-    if len(pool) >= k:
-        keep_ids = set(pool.nlargest(k, 'residual_corrected_prob')['account_id'])
-    else:
-        keep_ids = set(pool['account_id']) | set(current.nlargest(k-len(pool), 'residual_corrected_prob')['account_id'])
-    current['arbc_review_queue'] = current['account_id'].isin(keep_ids)
+    keep = current.loc[inflated, 'residual_corrected_prob'].nlargest(k)
+    current['arbc_review_queue'] = current.index.isin(keep.index)
+    return current
+
+
+def run_risk_boundary_routing() -> pd.DataFrame:
+    df = pd.read_csv(ROOT / 'data/processed/scored_card_risk_mart.csv')
+    cfg = load_yaml('config/model_config.yaml')['models']
+    boundary = cfg['asymmetric_risk_boundary']
+    current = latest_evaluable_month(df)
+    k = max(1, int(len(current) * cfg['review_capacity_rate']))
+    current = queue_flags(current, k, boundary['near_threshold_band'], boundary['weak_signal_min_count'])
     rows = [
         _eval_queue('baseline_pd_threshold', current, 'baseline_pd_threshold'),
         _eval_queue('inflated_risk_boundary', current, 'inflated_review_queue'),

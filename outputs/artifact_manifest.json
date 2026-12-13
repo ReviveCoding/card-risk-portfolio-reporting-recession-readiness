@@ -1,674 +1,764 @@
 [
   {
-    "path": "outputs\\artifact_manifest.csv",
+    "path": "outputs/artifact_manifest.csv",
     "exists": true,
-    "size_bytes": 8786,
-    "modified_utc": "2026-06-03T14:10:51.620016+00:00"
+    "size_bytes": 9801,
+    "modified_utc": "2026-12-13T06:40:25.867232+00:00"
   },
   {
-    "path": "outputs\\backtest_validation_summary.csv",
+    "path": "outputs/backtest_validation_summary.csv",
     "exists": true,
-    "size_bytes": 3192,
-    "modified_utc": "2026-06-03T14:19:15.308625+00:00"
+    "size_bytes": 625,
+    "modified_utc": "2026-12-13T06:40:24.601556+00:00"
   },
   {
-    "path": "outputs\\baseline_model_metrics.csv",
+    "path": "outputs/baseline_model_metrics.csv",
     "exists": true,
-    "size_bytes": 859,
-    "modified_utc": "2026-06-03T14:19:01.094207+00:00"
+    "size_bytes": 1029,
+    "modified_utc": "2026-12-13T06:39:58.550765+00:00"
   },
   {
-    "path": "outputs\\bureau_overlay_report.csv",
+    "path": "outputs/bureau_overlay_report.csv",
     "exists": true,
-    "size_bytes": 1651,
-    "modified_utc": "2026-06-03T14:18:57.104464+00:00"
+    "size_bytes": 1629,
+    "modified_utc": "2026-12-13T06:39:55.327642+00:00"
   },
   {
-    "path": "outputs\\calibrated_model_metrics.csv",
+    "path": "outputs/calibrated_model_metrics.csv",
     "exists": true,
-    "size_bytes": 255,
-    "modified_utc": "2026-06-03T14:02:46.202008+00:00"
+    "size_bytes": 253,
+    "modified_utc": "2026-12-13T06:35:54.315845+00:00"
   },
   {
-    "path": "outputs\\credit_health_timestep_features.csv",
+    "path": "outputs/credit_health_timestep_features.csv",
     "exists": true,
-    "size_bytes": 12328539,
-    "modified_utc": "2026-06-03T14:19:03.839825+00:00"
+    "size_bytes": 12490036,
+    "modified_utc": "2026-12-13T06:40:01.908798+00:00"
   },
   {
-    "path": "outputs\\cross_lob_segment_report.csv",
+    "path": "outputs/cross_lob_segment_report.csv",
     "exists": true,
-    "size_bytes": 574,
-    "modified_utc": "2026-06-03T14:18:57.382445+00:00"
+    "size_bytes": 561,
+    "modified_utc": "2026-12-13T06:39:55.566404+00:00"
   },
   {
-    "path": "outputs\\current_review_queue_detail.csv",
+    "path": "outputs/current_review_queue_detail.csv",
     "exists": true,
-    "size_bytes": 998435,
-    "modified_utc": "2026-06-03T14:19:13.048021+00:00"
+    "size_bytes": 995318,
+    "modified_utc": "2026-12-13T06:40:22.678062+00:00"
   },
   {
-    "path": "outputs\\delinquency_bucket_distribution.csv",
+    "path": "outputs/delinquency_bucket_distribution.csv",
     "exists": true,
-    "size_bytes": 4323,
-    "modified_utc": "2026-06-03T14:18:55.407480+00:00"
+    "size_bytes": 4206,
+    "modified_utc": "2026-12-13T06:39:54.088276+00:00"
   },
   {
-    "path": "outputs\\drift_monitoring_summary.csv",
+    "path": "outputs/drift_monitoring_summary.csv",
     "exists": true,
-    "size_bytes": 548,
-    "modified_utc": "2026-06-03T14:19:15.085948+00:00"
+    "size_bytes": 542,
+    "modified_utc": "2026-12-13T06:40:24.497469+00:00"
   },
   {
-    "path": "outputs\\model_ablation_summary.csv",
+    "path": "outputs/model_ablation_summary.csv",
     "exists": true,
-    "size_bytes": 1021,
-    "modified_utc": "2026-06-03T14:19:12.038933+00:00"
+    "size_bytes": 1202,
+    "modified_utc": "2026-12-13T06:40:22.017226+00:00"
   },
   {
-    "path": "outputs\\portfolio_kpi_monthly.csv",
+    "path": "outputs/model_comparison_metrics.csv",
     "exists": true,
-    "size_bytes": 2399,
-    "modified_utc": "2026-06-03T14:18:55.257083+00:00"
+    "size_bytes": 2457,
+    "modified_utc": "2026-12-13T06:41:54.869796+00:00"
   },
   {
-    "path": "outputs\\public_benchmark_alignment.csv",
+    "path": "outputs/operational_backtest_monthly.csv",
     "exists": true,
-    "size_bytes": 1137,
-    "modified_utc": "2026-06-03T14:18:57.579444+00:00"
+    "size_bytes": 2479,
+    "modified_utc": "2026-12-13T06:40:50.340921+00:00"
   },
   {
-    "path": "outputs\\public_benchmark_alignment_summary.csv",
+    "path": "outputs/operational_backtest_predictions.csv",
     "exists": true,
-    "size_bytes": 199,
-    "modified_utc": "2026-06-03T14:19:13.992422+00:00"
+    "size_bytes": 11672154,
+    "modified_utc": "2026-12-13T06:40:51.085495+00:00"
   },
   {
-    "path": "outputs\\recession_scenario_summary.csv",
+    "path": "outputs/operational_retraining_summary.csv",
     "exists": true,
-    "size_bytes": 982,
-    "modified_utc": "2026-06-03T14:19:13.653488+00:00"
+    "size_bytes": 449,
+    "modified_utc": "2026-12-13T06:40:50.341597+00:00"
   },
   {
-    "path": "outputs\\reporting_data_dictionary.csv",
+    "path": "outputs/operational_review_policy_summary.csv",
     "exists": true,
-    "size_bytes": 1097,
-    "modified_utc": "2026-06-03T14:19:15.310618+00:00"
+    "size_bytes": 4848,
+    "modified_utc": "2026-12-13T06:40:50.342684+00:00"
   },
   {
-    "path": "outputs\\residual_correction_diagnostics.csv",
+    "path": "outputs/portfolio_kpi_monthly.csv",
     "exists": true,
-    "size_bytes": 686,
-    "modified_utc": "2026-06-03T14:19:09.335444+00:00"
+    "size_bytes": 2358,
+    "modified_utc": "2026-12-13T06:39:53.976283+00:00"
   },
   {
-    "path": "outputs\\review_capacity_sensitivity.csv",
+    "path": "outputs/public_benchmark_alignment.csv",
     "exists": true,
-    "size_bytes": 4449,
-    "modified_utc": "2026-06-03T14:19:15.891107+00:00"
+    "size_bytes": 1127,
+    "modified_utc": "2026-12-13T06:39:55.704298+00:00"
   },
   {
-    "path": "outputs\\review_queue_comparison.csv",
+    "path": "outputs/public_benchmark_alignment_summary.csv",
     "exists": true,
-    "size_bytes": 588,
-    "modified_utc": "2026-06-03T14:19:12.978916+00:00"
+    "size_bytes": 196,
+    "modified_utc": "2026-12-13T06:40:23.299143+00:00"
   },
   {
-    "path": "outputs\\review_threshold_sensitivity.csv",
+    "path": "outputs/recession_scenario_summary.csv",
     "exists": true,
-    "size_bytes": 466,
-    "modified_utc": "2026-06-03T14:19:15.891417+00:00"
+    "size_bytes": 972,
+    "modified_utc": "2026-12-13T06:40:23.148871+00:00"
   },
   {
-    "path": "outputs\\risk_decile_calibration.csv",
-    "exists": true,
-    "size_bytes": 491,
-    "modified_utc": "2026-06-03T14:19:00.612971+00:00"
-  },
-  {
-    "path": "outputs\\risk_driver_decomposition.csv",
-    "exists": true,
-    "size_bytes": 6063,
-    "modified_utc": "2026-06-03T14:19:15.007161+00:00"
-  },
-  {
-    "path": "outputs\\roll_rate_matrix.csv",
-    "exists": true,
-    "size_bytes": 428,
-    "modified_utc": "2026-06-03T14:18:55.834590+00:00"
-  },
-  {
-    "path": "outputs\\scenario_sensitivity_checks.csv",
-    "exists": true,
-    "size_bytes": 181,
-    "modified_utc": "2026-06-03T14:19:16.840577+00:00"
-  },
-  {
-    "path": "outputs\\scenario_sensitivity_grid.csv",
-    "exists": true,
-    "size_bytes": 6737,
-    "modified_utc": "2026-06-03T14:19:16.837537+00:00"
-  },
-  {
-    "path": "outputs\\segment_risk_report.csv",
-    "exists": true,
-    "size_bytes": 3116,
-    "modified_utc": "2026-06-03T14:18:56.528227+00:00"
-  },
-  {
-    "path": "outputs\\segment_stability_report.csv",
-    "exists": true,
-    "size_bytes": 642,
-    "modified_utc": "2026-06-03T14:19:15.149766+00:00"
-  },
-  {
-    "path": "outputs\\source_inventory.csv",
-    "exists": true,
-    "size_bytes": 818,
-    "modified_utc": "2026-06-03T14:19:17.120046+00:00"
-  },
-  {
-    "path": "outputs\\sql_python_reconciliation.csv",
-    "exists": true,
-    "size_bytes": 328,
-    "modified_utc": "2026-06-03T14:19:17.119046+00:00"
-  },
-  {
-    "path": "outputs\\tableau_dashboard_extract.csv",
-    "exists": true,
-    "size_bytes": 9651814,
-    "modified_utc": "2026-06-03T14:18:59.565530+00:00"
-  },
-  {
-    "path": "outputs\\validation_exception_log.csv",
-    "exists": true,
-    "size_bytes": 1114,
-    "modified_utc": "2026-06-03T14:19:00.232999+00:00"
-  },
-  {
-    "path": "outputs\\vintage_cohort_report.csv",
-    "exists": true,
-    "size_bytes": 2154,
-    "modified_utc": "2026-06-03T14:18:56.129773+00:00"
-  },
-  {
-    "path": "reports\\backtesting_validation_report.md",
-    "exists": true,
-    "size_bytes": 1745,
-    "modified_utc": "2026-06-03T14:19:15.309620+00:00"
-  },
-  {
-    "path": "reports\\control_matrix.md",
-    "exists": true,
-    "size_bytes": 1880,
-    "modified_utc": "2026-06-03T14:10:53.763283+00:00"
-  },
-  {
-    "path": "reports\\data_dictionary.md",
-    "exists": true,
-    "size_bytes": 2031,
-    "modified_utc": "2026-06-03T14:19:15.310618+00:00"
-  },
-  {
-    "path": "reports\\data_validation_report.md",
-    "exists": true,
-    "size_bytes": 2030,
-    "modified_utc": "2026-06-03T14:10:53.763283+00:00"
-  },
-  {
-    "path": "reports\\executive_risk_summary.md",
-    "exists": true,
-    "size_bytes": 993,
-    "modified_utc": "2026-06-03T14:10:53.763283+00:00"
-  },
-  {
-    "path": "reports\\methodology_note.md",
-    "exists": true,
-    "size_bytes": 1110,
-    "modified_utc": "2026-06-03T14:10:53.773000+00:00"
-  },
-  {
-    "path": "reports\\mock_regulator_response.md",
-    "exists": true,
-    "size_bytes": 928,
-    "modified_utc": "2026-06-03T14:10:53.773000+00:00"
-  },
-  {
-    "path": "reports\\model_card.md",
-    "exists": true,
-    "size_bytes": 988,
-    "modified_utc": "2026-06-03T14:19:15.311619+00:00"
-  },
-  {
-    "path": "reports\\model_validation_report.md",
-    "exists": true,
-    "size_bytes": 1389,
-    "modified_utc": "2026-06-03T14:10:53.763283+00:00"
-  },
-  {
-    "path": "reports\\monitoring_drift_report.md",
-    "exists": true,
-    "size_bytes": 1094,
-    "modified_utc": "2026-06-03T14:19:15.085948+00:00"
-  },
-  {
-    "path": "reports\\monitoring_plan.md",
-    "exists": true,
-    "size_bytes": 770,
-    "modified_utc": "2026-06-03T14:19:15.311619+00:00"
-  },
-  {
-    "path": "reports\\public_benchmark_alignment_report.md",
-    "exists": true,
-    "size_bytes": 605,
-    "modified_utc": "2026-06-03T14:10:53.773000+00:00"
-  },
-  {
-    "path": "reports\\recession_readiness_report.md",
-    "exists": true,
-    "size_bytes": 2290,
-    "modified_utc": "2026-06-03T14:10:53.763283+00:00"
-  },
-  {
-    "path": "reports\\reconciliation_governance_report.md",
-    "exists": true,
-    "size_bytes": 2846,
-    "modified_utc": "2026-06-03T14:10:51.620319+00:00"
-  },
-  {
-    "path": "reports\\release_decision.md",
-    "exists": true,
-    "size_bytes": 72,
-    "modified_utc": "2026-06-03T14:10:53.774080+00:00"
-  },
-  {
-    "path": "reports\\residual_bias_correction_report.md",
-    "exists": true,
-    "size_bytes": 1934,
-    "modified_utc": "2026-06-03T14:10:53.763283+00:00"
-  },
-  {
-    "path": "reports\\responsible_use_and_fair_lending_boundary.md",
+    "path": "outputs/reporting_data_dictionary.csv",
     "exists": true,
     "size_bytes": 1088,
-    "modified_utc": "2026-06-03T14:10:51.620319+00:00"
+    "modified_utc": "2026-12-13T06:40:24.603609+00:00"
   },
   {
-    "path": "reports\\review_capacity_sensitivity_report.md",
+    "path": "outputs/residual_correction_diagnostics.csv",
     "exists": true,
-    "size_bytes": 9257,
-    "modified_utc": "2026-06-03T14:19:15.891417+00:00"
+    "size_bytes": 782,
+    "modified_utc": "2026-12-13T06:40:18.022504+00:00"
   },
   {
-    "path": "reports\\risk_boundary_review_routing_report.md",
+    "path": "outputs/review_capacity_sensitivity.csv",
     "exists": true,
-    "size_bytes": 1290,
-    "modified_utc": "2026-06-03T14:10:53.763283+00:00"
+    "size_bytes": 4441,
+    "modified_utc": "2026-12-13T06:40:25.070160+00:00"
   },
   {
-    "path": "reports\\risk_driver_decomposition_report.md",
+    "path": "outputs/review_queue_comparison.csv",
     "exists": true,
-    "size_bytes": 3864,
-    "modified_utc": "2026-06-03T14:19:15.007161+00:00"
+    "size_bytes": 584,
+    "modified_utc": "2026-12-13T06:40:22.626731+00:00"
   },
   {
-    "path": "reports\\scenario_sensitivity_report.md",
+    "path": "outputs/review_threshold_sensitivity.csv",
     "exists": true,
-    "size_bytes": 3517,
-    "modified_utc": "2026-06-03T14:19:16.842489+00:00"
+    "size_bytes": 450,
+    "modified_utc": "2026-12-13T06:40:25.070673+00:00"
   },
   {
-    "path": "reports\\sql_reporting_pack.md",
+    "path": "outputs/risk_decile_calibration.csv",
     "exists": true,
-    "size_bytes": 614,
-    "modified_utc": "2026-06-03T14:10:53.763283+00:00"
+    "size_bytes": 480,
+    "modified_utc": "2026-12-13T06:41:53.910269+00:00"
   },
   {
-    "path": "reports\\tableau_dashboard_spec.md",
+    "path": "outputs/risk_driver_decomposition.csv",
     "exists": true,
-    "size_bytes": 1436,
-    "modified_utc": "2026-06-03T14:10:53.763283+00:00"
+    "size_bytes": 5913,
+    "modified_utc": "2026-12-13T06:40:24.397263+00:00"
   },
   {
-    "path": "figures\\calibration_curve.png",
+    "path": "outputs/roll_rate_matrix.csv",
+    "exists": true,
+    "size_bytes": 412,
+    "modified_utc": "2026-12-13T06:39:54.445848+00:00"
+  },
+  {
+    "path": "outputs/scenario_sensitivity_checks.csv",
+    "exists": true,
+    "size_bytes": 176,
+    "modified_utc": "2026-12-13T06:40:25.702687+00:00"
+  },
+  {
+    "path": "outputs/scenario_sensitivity_grid.csv",
+    "exists": true,
+    "size_bytes": 6623,
+    "modified_utc": "2026-12-13T06:40:25.697283+00:00"
+  },
+  {
+    "path": "outputs/segment_risk_report.csv",
+    "exists": true,
+    "size_bytes": 3069,
+    "modified_utc": "2026-12-13T06:39:55.019232+00:00"
+  },
+  {
+    "path": "outputs/segment_stability_report.csv",
+    "exists": true,
+    "size_bytes": 701,
+    "modified_utc": "2026-12-13T06:40:24.544352+00:00"
+  },
+  {
+    "path": "outputs/source_inventory.csv",
+    "exists": true,
+    "size_bytes": 761,
+    "modified_utc": "2026-12-13T06:41:57.274279+00:00"
+  },
+  {
+    "path": "outputs/sql_python_reconciliation.csv",
+    "exists": true,
+    "size_bytes": 322,
+    "modified_utc": "2026-12-13T06:41:57.273488+00:00"
+  },
+  {
+    "path": "outputs/tableau_dashboard_extract.csv",
+    "exists": true,
+    "size_bytes": 9491409,
+    "modified_utc": "2026-12-13T06:39:57.428735+00:00"
+  },
+  {
+    "path": "outputs/validation_exception_log.csv",
+    "exists": true,
+    "size_bytes": 1101,
+    "modified_utc": "2026-12-13T06:39:57.829447+00:00"
+  },
+  {
+    "path": "outputs/vintage_cohort_report.csv",
+    "exists": true,
+    "size_bytes": 2110,
+    "modified_utc": "2026-12-13T06:39:54.682716+00:00"
+  },
+  {
+    "path": "reports/backtesting_validation_report.md",
+    "exists": true,
+    "size_bytes": 1113,
+    "modified_utc": "2026-12-13T06:40:24.602649+00:00"
+  },
+  {
+    "path": "reports/card_risk_dashboard_artifact.md",
+    "exists": true,
+    "size_bytes": 1656,
+    "modified_utc": "2026-12-13T06:41:55.935539+00:00"
+  },
+  {
+    "path": "reports/control_matrix.md",
+    "exists": true,
+    "size_bytes": 1868,
+    "modified_utc": "2026-12-13T06:41:54.426674+00:00"
+  },
+  {
+    "path": "reports/data_dictionary.md",
+    "exists": true,
+    "size_bytes": 2019,
+    "modified_utc": "2026-12-13T06:40:24.604333+00:00"
+  },
+  {
+    "path": "reports/data_validation_report.md",
+    "exists": true,
+    "size_bytes": 2014,
+    "modified_utc": "2026-12-13T06:41:54.425724+00:00"
+  },
+  {
+    "path": "reports/executive_risk_summary.md",
+    "exists": true,
+    "size_bytes": 861,
+    "modified_utc": "2026-12-13T06:41:54.398562+00:00"
+  },
+  {
+    "path": "reports/methodology_note.md",
+    "exists": true,
+    "size_bytes": 1541,
+    "modified_utc": "2026-12-13T06:41:54.430465+00:00"
+  },
+  {
+    "path": "reports/mock_regulator_response.md",
+    "exists": true,
+    "size_bytes": 911,
+    "modified_utc": "2026-12-13T06:41:54.430508+00:00"
+  },
+  {
+    "path": "reports/model_card.md",
+    "exists": true,
+    "size_bytes": 969,
+    "modified_utc": "2026-12-13T06:40:24.604446+00:00"
+  },
+  {
+    "path": "reports/model_comparison_summary.md",
+    "exists": true,
+    "size_bytes": 5912,
+    "modified_utc": "2026-12-13T06:41:54.893810+00:00"
+  },
+  {
+    "path": "reports/model_validation_report.md",
+    "exists": true,
+    "size_bytes": 1770,
+    "modified_utc": "2026-12-13T06:41:54.427958+00:00"
+  },
+  {
+    "path": "reports/monitoring_drift_report.md",
+    "exists": true,
+    "size_bytes": 1082,
+    "modified_utc": "2026-12-13T06:40:24.498258+00:00"
+  },
+  {
+    "path": "reports/monitoring_plan.md",
+    "exists": true,
+    "size_bytes": 749,
+    "modified_utc": "2026-12-13T06:40:24.604502+00:00"
+  },
+  {
+    "path": "reports/operational_backtest_report.md",
+    "exists": true,
+    "size_bytes": 3932,
+    "modified_utc": "2026-12-13T06:40:51.596691+00:00"
+  },
+  {
+    "path": "reports/public_benchmark_alignment_report.md",
+    "exists": true,
+    "size_bytes": 597,
+    "modified_utc": "2026-12-13T06:41:54.430366+00:00"
+  },
+  {
+    "path": "reports/recession_readiness_report.md",
+    "exists": true,
+    "size_bytes": 2278,
+    "modified_utc": "2026-12-13T06:41:54.429853+00:00"
+  },
+  {
+    "path": "reports/reconciliation_governance_report.md",
+    "exists": true,
+    "size_bytes": 2821,
+    "modified_utc": "2026-12-13T06:40:25.868581+00:00"
+  },
+  {
+    "path": "reports/release_decision.md",
+    "exists": true,
+    "size_bytes": 67,
+    "modified_utc": "2026-12-13T06:41:54.430543+00:00"
+  },
+  {
+    "path": "reports/residual_bias_correction_report.md",
+    "exists": true,
+    "size_bytes": 2215,
+    "modified_utc": "2026-12-13T06:41:54.428592+00:00"
+  },
+  {
+    "path": "reports/responsible_use_and_fair_lending_boundary.md",
+    "exists": true,
+    "size_bytes": 1073,
+    "modified_utc": "2026-12-13T06:40:25.868649+00:00"
+  },
+  {
+    "path": "reports/review_capacity_sensitivity_report.md",
+    "exists": true,
+    "size_bytes": 9518,
+    "modified_utc": "2026-12-13T06:40:25.073970+00:00"
+  },
+  {
+    "path": "reports/risk_boundary_review_routing_report.md",
+    "exists": true,
+    "size_bytes": 1331,
+    "modified_utc": "2026-12-13T06:41:54.429113+00:00"
+  },
+  {
+    "path": "reports/risk_driver_decomposition_report.md",
+    "exists": true,
+    "size_bytes": 3848,
+    "modified_utc": "2026-12-13T06:40:24.427419+00:00"
+  },
+  {
+    "path": "reports/scenario_sensitivity_report.md",
+    "exists": true,
+    "size_bytes": 3488,
+    "modified_utc": "2026-12-13T06:40:25.704317+00:00"
+  },
+  {
+    "path": "reports/sql_reporting_pack.md",
+    "exists": true,
+    "size_bytes": 599,
+    "modified_utc": "2026-12-13T06:41:54.398704+00:00"
+  },
+  {
+    "path": "reports/tableau_dashboard_spec.md",
+    "exists": true,
+    "size_bytes": 1410,
+    "modified_utc": "2026-12-13T06:41:54.426763+00:00"
+  },
+  {
+    "path": "figures/calibration_curve.png",
     "exists": true,
     "size_bytes": 64336,
-    "modified_utc": "2026-06-03T14:10:52.324334+00:00"
+    "modified_utc": "2026-12-13T06:41:53.906269+00:00"
   },
   {
-    "path": "figures\\dashboard_portfolio_overview.png",
+    "path": "figures/dashboard_portfolio_overview.png",
     "exists": true,
-    "size_bytes": 57169,
-    "modified_utc": "2026-06-03T14:10:52.688892+00:00"
+    "size_bytes": 57489,
+    "modified_utc": "2026-12-13T06:41:53.906269+00:00"
   },
   {
-    "path": "figures\\dashboard_recession_scenario.png",
+    "path": "figures/dashboard_recession_scenario.png",
     "exists": true,
-    "size_bytes": 95880,
-    "modified_utc": "2026-06-03T14:10:53.073136+00:00"
+    "size_bytes": 108725,
+    "modified_utc": "2026-12-13T06:40:27.037293+00:00"
   },
   {
-    "path": "figures\\dashboard_roll_rate.png",
+    "path": "figures/dashboard_roll_rate.png",
     "exists": true,
-    "size_bytes": 51601,
-    "modified_utc": "2026-06-03T14:10:52.890208+00:00"
+    "size_bytes": 51602,
+    "modified_utc": "2026-12-13T06:41:53.906269+00:00"
   },
   {
-    "path": "figures\\dq_trend.png",
+    "path": "figures/dq_trend.png",
     "exists": true,
-    "size_bytes": 56626,
-    "modified_utc": "2026-06-03T14:10:51.760160+00:00"
+    "size_bytes": 56831,
+    "modified_utc": "2026-12-13T06:41:53.910269+00:00"
   },
   {
-    "path": "figures\\drift_monitoring_psi.png",
+    "path": "figures/drift_monitoring_psi.png",
     "exists": true,
-    "size_bytes": 57139,
-    "modified_utc": "2026-06-03T14:10:53.402145+00:00"
+    "size_bytes": 66899,
+    "modified_utc": "2026-12-13T06:40:27.359458+00:00"
   },
   {
-    "path": "figures\\fred_chargeoff_vs_synthetic.png",
+    "path": "figures/fred_chargeoff_vs_synthetic.png",
     "exists": true,
     "size_bytes": 72210,
-    "modified_utc": "2026-06-03T14:19:14.366813+00:00"
+    "modified_utc": "2026-12-13T06:41:53.910269+00:00"
   },
   {
-    "path": "figures\\fred_delinquency_vs_synthetic.png",
+    "path": "figures/fred_delinquency_vs_synthetic.png",
     "exists": true,
     "size_bytes": 62633,
-    "modified_utc": "2026-06-03T14:19:14.164049+00:00"
+    "modified_utc": "2026-12-13T06:41:53.910269+00:00"
   },
   {
-    "path": "figures\\recession_scenario_waterfall.png",
+    "path": "figures/operational_backtest_pr_auc.png",
     "exists": true,
-    "size_bytes": 63816,
-    "modified_utc": "2026-06-03T14:19:13.947195+00:00"
+    "size_bytes": 91384,
+    "modified_utc": "2026-12-13T06:40:51.241498+00:00"
   },
   {
-    "path": "figures\\residual_correction_error.png",
+    "path": "figures/operational_review_policy_f1.png",
     "exists": true,
-    "size_bytes": 28483,
-    "modified_utc": "2026-06-03T14:10:52.441583+00:00"
+    "size_bytes": 78779,
+    "modified_utc": "2026-12-13T06:40:51.529848+00:00"
   },
   {
-    "path": "figures\\review_capacity_sensitivity.png",
+    "path": "figures/recession_scenario_waterfall.png",
     "exists": true,
-    "size_bytes": 109894,
-    "modified_utc": "2026-06-03T14:10:53.605147+00:00"
+    "size_bytes": 74632,
+    "modified_utc": "2026-12-13T06:40:23.269245+00:00"
   },
   {
-    "path": "figures\\risk_boundary_tradeoff.png",
+    "path": "figures/residual_correction_error.png",
     "exists": true,
-    "size_bytes": 65559,
-    "modified_utc": "2026-06-03T14:10:52.581147+00:00"
+    "size_bytes": 26465,
+    "modified_utc": "2026-12-13T06:40:26.541292+00:00"
   },
   {
-    "path": "figures\\risk_decile_default_rate.png",
+    "path": "figures/review_capacity_sensitivity.png",
+    "exists": true,
+    "size_bytes": 87090,
+    "modified_utc": "2026-12-13T06:40:27.497295+00:00"
+  },
+  {
+    "path": "figures/risk_boundary_tradeoff.png",
+    "exists": true,
+    "size_bytes": 82899,
+    "modified_utc": "2026-12-13T06:40:26.657292+00:00"
+  },
+  {
+    "path": "figures/risk_decile_default_rate.png",
     "exists": true,
     "size_bytes": 64336,
-    "modified_utc": "2026-06-03T14:10:52.272363+00:00"
+    "modified_utc": "2026-12-13T06:41:53.910269+00:00"
   },
   {
-    "path": "figures\\risk_driver_contribution.png",
+    "path": "figures/risk_driver_contribution.png",
     "exists": true,
-    "size_bytes": 81187,
-    "modified_utc": "2026-06-03T14:10:53.241266+00:00"
+    "size_bytes": 94887,
+    "modified_utc": "2026-12-13T06:40:27.217294+00:00"
   },
   {
-    "path": "figures\\roll_rate_heatmap.png",
+    "path": "figures/roll_rate_heatmap.png",
     "exists": true,
-    "size_bytes": 41951,
-    "modified_utc": "2026-06-03T14:10:52.020386+00:00"
+    "size_bytes": 41947,
+    "modified_utc": "2026-12-13T06:41:53.910269+00:00"
   },
   {
-    "path": "figures\\scenario_sensitivity_grid.png",
+    "path": "figures/scenario_sensitivity_grid.png",
     "exists": true,
-    "size_bytes": 79649,
-    "modified_utc": "2026-06-03T14:10:53.752937+00:00"
+    "size_bytes": 90182,
+    "modified_utc": "2026-12-13T06:40:27.697295+00:00"
   },
   {
-    "path": "figures\\vintage_curve.png",
+    "path": "figures/vintage_curve.png",
     "exists": true,
-    "size_bytes": 49695,
-    "modified_utc": "2026-06-03T14:10:52.151053+00:00"
+    "size_bytes": 50754,
+    "modified_utc": "2026-12-13T06:41:53.910269+00:00"
   },
   {
-    "path": "sql\\01_create_tables.sql",
+    "path": "sql/01_create_tables.sql",
     "exists": true,
     "size_bytes": 451,
-    "modified_utc": "2026-06-03T04:23:27.521061+00:00"
+    "modified_utc": "2026-12-13T06:35:54.322697+00:00"
   },
   {
-    "path": "sql\\02_monthly_portfolio_summary.sql",
+    "path": "sql/02_monthly_portfolio_summary.sql",
     "exists": true,
     "size_bytes": 913,
-    "modified_utc": "2026-06-03T04:23:27.531060+00:00"
+    "modified_utc": "2026-12-13T06:35:54.322735+00:00"
   },
   {
-    "path": "sql\\03_delinquency_bucket_distribution.sql",
+    "path": "sql/03_delinquency_bucket_distribution.sql",
     "exists": true,
     "size_bytes": 407,
-    "modified_utc": "2026-06-03T04:23:27.537915+00:00"
+    "modified_utc": "2026-12-13T06:35:54.322735+00:00"
   },
   {
-    "path": "sql\\04_roll_rate_matrix.sql",
+    "path": "sql/04_roll_rate_matrix.sql",
     "exists": true,
     "size_bytes": 619,
-    "modified_utc": "2026-06-03T04:23:27.543914+00:00"
+    "modified_utc": "2026-12-13T06:35:54.322735+00:00"
   },
   {
-    "path": "sql\\05_vintage_cohort_analysis.sql",
+    "path": "sql/05_vintage_cohort_analysis.sql",
     "exists": true,
     "size_bytes": 885,
-    "modified_utc": "2026-06-03T04:23:27.550143+00:00"
+    "modified_utc": "2026-12-13T06:35:54.322735+00:00"
   },
   {
-    "path": "sql\\06_segment_risk_analysis.sql",
+    "path": "sql/06_segment_risk_analysis.sql",
     "exists": true,
     "size_bytes": 998,
-    "modified_utc": "2026-06-03T04:23:27.555828+00:00"
+    "modified_utc": "2026-12-13T06:35:54.322735+00:00"
   },
   {
-    "path": "sql\\07_bureau_tradeline_overlay.sql",
+    "path": "sql/07_bureau_tradeline_overlay.sql",
     "exists": true,
     "size_bytes": 1012,
-    "modified_utc": "2026-06-03T04:23:27.560828+00:00"
+    "modified_utc": "2026-12-13T06:35:54.322735+00:00"
   },
   {
-    "path": "sql\\08_cross_lob_relationship_analysis.sql",
+    "path": "sql/08_cross_lob_relationship_analysis.sql",
     "exists": true,
     "size_bytes": 746,
-    "modified_utc": "2026-06-03T04:23:27.563176+00:00"
+    "modified_utc": "2026-12-13T06:35:54.322735+00:00"
   },
   {
-    "path": "sql\\09_public_benchmark_alignment.sql",
+    "path": "sql/09_public_benchmark_alignment.sql",
     "exists": true,
     "size_bytes": 1524,
-    "modified_utc": "2026-06-03T04:23:27.571343+00:00"
+    "modified_utc": "2026-12-13T06:35:54.322735+00:00"
   },
   {
-    "path": "sql\\10_tableau_dashboard_extract.sql",
+    "path": "sql/10_tableau_dashboard_extract.sql",
     "exists": true,
     "size_bytes": 1136,
-    "modified_utc": "2026-06-03T04:23:27.575407+00:00"
+    "modified_utc": "2026-12-13T06:35:54.322735+00:00"
   },
   {
-    "path": "src\\__init__.py",
+    "path": "src/__init__.py",
     "exists": true,
     "size_bytes": 0,
-    "modified_utc": "2026-06-03T04:23:27.243004+00:00"
+    "modified_utc": "2026-12-13T06:35:54.322735+00:00"
   },
   {
-    "path": "src\\build_credit_health_timestep.py",
+    "path": "src/build_credit_health_timestep.py",
     "exists": true,
-    "size_bytes": 2435,
-    "modified_utc": "2026-06-03T04:23:27.359934+00:00"
+    "size_bytes": 2542,
+    "modified_utc": "2026-12-13T06:38:16.647648+00:00"
   },
   {
-    "path": "src\\build_database.py",
+    "path": "src/build_dashboard_artifacts.py",
+    "exists": true,
+    "size_bytes": 12725,
+    "modified_utc": "2026-12-13T06:40:37.593523+00:00"
+  },
+  {
+    "path": "src/build_database.py",
     "exists": true,
     "size_bytes": 1385,
-    "modified_utc": "2026-06-03T04:23:27.293622+00:00"
+    "modified_utc": "2026-12-13T06:35:54.323011+00:00"
   },
   {
-    "path": "src\\calibrate_models.py",
+    "path": "src/calibrate_models.py",
     "exists": true,
     "size_bytes": 117,
-    "modified_utc": "2026-06-03T04:23:27.346714+00:00"
+    "modified_utc": "2026-12-13T06:35:54.323011+00:00"
   },
   {
-    "path": "src\\generate_figures.py",
+    "path": "src/generate_figures.py",
     "exists": true,
-    "size_bytes": 8192,
-    "modified_utc": "2026-06-03T04:23:27.425469+00:00"
+    "size_bytes": 8262,
+    "modified_utc": "2026-12-13T06:39:00.374224+00:00"
   },
   {
-    "path": "src\\generate_reports.py",
+    "path": "src/generate_model_comparison_summary.py",
     "exists": true,
-    "size_bytes": 10981,
-    "modified_utc": "2026-06-03T04:23:27.437588+00:00"
+    "size_bytes": 5059,
+    "modified_utc": "2026-12-13T06:40:11.958589+00:00"
   },
   {
-    "path": "src\\generate_synthetic_card_portfolio.py",
+    "path": "src/generate_reports.py",
     "exists": true,
-    "size_bytes": 9626,
-    "modified_utc": "2026-06-03T04:23:27.279623+00:00"
+    "size_bytes": 11891,
+    "modified_utc": "2026-12-13T06:40:37.593200+00:00"
   },
   {
-    "path": "src\\ingest_public_data.py",
+    "path": "src/generate_synthetic_card_portfolio.py",
+    "exists": true,
+    "size_bytes": 9197,
+    "modified_utc": "2026-12-13T06:38:16.647269+00:00"
+  },
+  {
+    "path": "src/ingest_public_data.py",
     "exists": true,
     "size_bytes": 3293,
-    "modified_utc": "2026-06-03T04:23:27.265153+00:00"
+    "modified_utc": "2026-12-13T06:35:54.323011+00:00"
   },
   {
-    "path": "src\\run_decision_sensitivity.py",
+    "path": "src/portfolio_validation.py",
     "exists": true,
-    "size_bytes": 6079,
-    "modified_utc": "2026-06-03T04:23:27.478675+00:00"
+    "size_bytes": 3380,
+    "modified_utc": "2026-12-13T06:38:16.619301+00:00"
   },
   {
-    "path": "src\\run_operational_backtest.py",
+    "path": "src/run_decision_sensitivity.py",
     "exists": true,
-    "size_bytes": 18378,
-    "modified_utc": "2026-06-03T14:16:00.553736+00:00"
+    "size_bytes": 5059,
+    "modified_utc": "2026-12-13T06:39:00.374166+00:00"
   },
   {
-    "path": "src\\run_pipeline.py",
+    "path": "src/run_operational_backtest.py",
+    "exists": true,
+    "size_bytes": 18110,
+    "modified_utc": "2026-12-13T06:39:36.152775+00:00"
+  },
+  {
+    "path": "src/run_pipeline.py",
     "exists": true,
     "size_bytes": 3207,
-    "modified_utc": "2026-06-03T04:23:27.451683+00:00"
+    "modified_utc": "2026-12-13T06:35:54.323011+00:00"
   },
   {
-    "path": "src\\run_public_benchmark_alignment.py",
+    "path": "src/run_public_benchmark_alignment.py",
     "exists": true,
     "size_bytes": 2289,
-    "modified_utc": "2026-06-03T04:23:27.412161+00:00"
+    "modified_utc": "2026-12-13T06:35:54.323011+00:00"
   },
   {
-    "path": "src\\run_recession_scenarios.py",
+    "path": "src/run_recession_scenarios.py",
     "exists": true,
     "size_bytes": 2751,
-    "modified_utc": "2026-06-03T04:23:27.398141+00:00"
+    "modified_utc": "2026-12-13T06:35:54.323011+00:00"
   },
   {
-    "path": "src\\run_reconciliation_governance.py",
+    "path": "src/run_reconciliation_governance.py",
     "exists": true,
-    "size_bytes": 5867,
-    "modified_utc": "2026-06-03T04:23:27.507674+00:00"
+    "size_bytes": 5816,
+    "modified_utc": "2026-12-13T06:40:37.593448+00:00"
   },
   {
-    "path": "src\\run_residual_bias_correction.py",
+    "path": "src/run_residual_bias_correction.py",
     "exists": true,
-    "size_bytes": 6861,
-    "modified_utc": "2026-06-03T04:23:27.371931+00:00"
+    "size_bytes": 6521,
+    "modified_utc": "2026-12-13T06:38:38.707493+00:00"
   },
   {
-    "path": "src\\run_risk_boundary_routing.py",
+    "path": "src/run_risk_boundary_routing.py",
     "exists": true,
-    "size_bytes": 3971,
-    "modified_utc": "2026-06-03T04:23:27.385141+00:00"
+    "size_bytes": 3787,
+    "modified_utc": "2026-12-13T06:39:00.374031+00:00"
   },
   {
-    "path": "src\\run_risk_driver_monitoring.py",
+    "path": "src/run_risk_driver_monitoring.py",
     "exists": true,
-    "size_bytes": 12828,
-    "modified_utc": "2026-06-03T04:23:27.464675+00:00"
+    "size_bytes": 13039,
+    "modified_utc": "2026-12-13T06:38:38.708201+00:00"
   },
   {
-    "path": "src\\run_scenario_sensitivity.py",
+    "path": "src/run_scenario_sensitivity.py",
     "exists": true,
-    "size_bytes": 3899,
-    "modified_utc": "2026-06-03T04:23:27.492675+00:00"
+    "size_bytes": 4070,
+    "modified_utc": "2026-12-13T06:35:54.323011+00:00"
   },
   {
-    "path": "src\\run_sql_reporting_pack.py",
+    "path": "src/run_sql_reporting_pack.py",
     "exists": true,
     "size_bytes": 1771,
-    "modified_utc": "2026-06-03T04:23:27.307622+00:00"
+    "modified_utc": "2026-12-13T06:35:54.323011+00:00"
   },
   {
-    "path": "src\\train_baseline_models.py",
+    "path": "src/train_baseline_models.py",
     "exists": true,
-    "size_bytes": 4950,
-    "modified_utc": "2026-06-03T04:23:27.335351+00:00"
+    "size_bytes": 4575,
+    "modified_utc": "2026-12-13T06:38:16.647591+00:00"
   },
   {
-    "path": "src\\utils.py",
+    "path": "src/utils.py",
     "exists": true,
-    "size_bytes": 1786,
-    "modified_utc": "2026-06-03T04:23:27.254155+00:00"
+    "size_bytes": 1838,
+    "modified_utc": "2026-12-13T06:39:00.374387+00:00"
   },
   {
-    "path": "src\\validate_data_quality.py",
+    "path": "src/validate_data_quality.py",
     "exists": true,
     "size_bytes": 3568,
-    "modified_utc": "2026-06-03T04:23:27.321707+00:00"
+    "modified_utc": "2026-12-13T06:35:54.323011+00:00"
   },
   {
-    "path": "tests\\test_dashboard_artifacts.py",
+    "path": "tests/test_dashboard_artifacts.py",
     "exists": true,
     "size_bytes": 658,
-    "modified_utc": "2026-06-03T04:23:27.654880+00:00"
+    "modified_utc": "2026-12-13T06:35:54.323011+00:00"
   },
   {
-    "path": "tests\\test_data_shapes.py",
+    "path": "tests/test_data_shapes.py",
     "exists": true,
     "size_bytes": 985,
-    "modified_utc": "2026-06-03T04:23:27.608368+00:00"
+    "modified_utc": "2026-12-13T06:35:54.324680+00:00"
   },
   {
-    "path": "tests\\test_model_and_specialty_layers.py",
+    "path": "tests/test_model_and_specialty_layers.py",
     "exists": true,
     "size_bytes": 1063,
-    "modified_utc": "2026-06-03T04:23:27.632365+00:00"
+    "modified_utc": "2026-12-13T06:35:54.324680+00:00"
   },
   {
-    "path": "tests\\test_monitoring_and_governance.py",
+    "path": "tests/test_monitoring_and_governance.py",
     "exists": true,
     "size_bytes": 1689,
-    "modified_utc": "2026-06-03T04:23:27.669860+00:00"
+    "modified_utc": "2026-12-13T06:35:54.324680+00:00"
   },
   {
-    "path": "tests\\test_outputs.py",
+    "path": "tests/test_outputs.py",
     "exists": true,
     "size_bytes": 1955,
-    "modified_utc": "2026-06-03T04:23:27.594856+00:00"
+    "modified_utc": "2026-12-13T06:35:54.324680+00:00"
   },
   {
-    "path": "tests\\test_reconciliation_and_sensitivity.py",
+    "path": "tests/test_portfolio_validation.py",
+    "exists": true,
+    "size_bytes": 4754,
+    "modified_utc": "2026-12-13T06:41:08.822075+00:00"
+  },
+  {
+    "path": "tests/test_reconciliation_and_sensitivity.py",
     "exists": true,
     "size_bytes": 2213,
-    "modified_utc": "2026-06-03T04:23:27.683982+00:00"
+    "modified_utc": "2026-12-13T06:35:54.324680+00:00"
   },
   {
-    "path": "tests\\test_reporting_outputs.py",
+    "path": "tests/test_reporting_outputs.py",
     "exists": true,
     "size_bytes": 1162,
-    "modified_utc": "2026-06-03T04:23:27.620366+00:00"
+    "modified_utc": "2026-12-13T06:35:54.324680+00:00"
   },
   {
-    "path": "tests\\test_scenarios_and_release.py",
+    "path": "tests/test_scenarios_and_release.py",
     "exists": true,
     "size_bytes": 928,
-    "modified_utc": "2026-06-03T04:23:27.642129+00:00"
+    "modified_utc": "2026-12-13T06:35:54.324680+00:00"
+  },
+  {
+    "path": "tests/test_utils_polish.py",
+    "exists": true,
+    "size_bytes": 658,
+    "modified_utc": "2026-12-13T06:35:54.324680+00:00"
   }
 ]

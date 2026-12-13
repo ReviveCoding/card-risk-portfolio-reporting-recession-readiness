@@ -57,7 +57,7 @@ def top_capture(y_true, y_prob, rate: float = 0.10) -> tuple[float, float]:
         return 0.0, 0.0
 
     k = max(1, int(len(y_prob) * rate))
-    idx = np.argsort(-y_prob)[:k]
+    idx = np.argsort(-y_prob, kind='stable')[:k]
     precision = float(y_true[idx].mean()) if k else 0.0
     capture = float(y_true[idx].sum() / max(y_true.sum(), 1))
     return precision, capture

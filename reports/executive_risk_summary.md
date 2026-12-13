@@ -20,4 +20,4 @@ The framework identifies risk pressure from utilization growth, deteriorating pa
 
 ## Decision recommendation
 
-Use the SQL reporting pack for recurring portfolio monitoring, use the residual-corrected score for out-of-time severe-delinquency risk ranking, and use the asymmetric risk-boundary routing layer when review capacity must balance risk capture against review burden.
+Compare the segment baseline and residual correction on the same test months. Review both queues at fixed capacity before drawing conclusions about routing.

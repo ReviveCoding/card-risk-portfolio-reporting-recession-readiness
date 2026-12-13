@@ -30,7 +30,7 @@ The repository includes sample/fallback public-reference files so it runs offlin
 | FRED DRCCLACBS | Credit-card delinquency aggregate benchmark | Aggregate market context only |
 | FRED CORCCACBS | Credit-card charge-off aggregate benchmark | Aggregate market context only |
 | Philadelphia Fed Large Bank Credit Card and Mortgage Data | Large-bank aggregate card benchmark | Aggregate FR Y-14M-derived public data, not microdata |
-| UCI Default of Credit Card Clients | Public default-risk modeling benchmark | Taiwan public dataset, not a U.S. bank portfolio |
+| UCI Default of Credit Card Clients | Reference schema for a generated one-month sample | The pipeline uses synthetic records |
 | Synthetic card mart | Account-level reporting simulation | Not real bank or bureau data |
 
 ## Quick start
@@ -83,7 +83,7 @@ make clean    # remove generated outputs, figures, reports, processed data, and 
 - `reports/monitoring_plan.md`
 - `reports/data_dictionary.md`
 - `reports/tableau_dashboard_spec.md`
-- `reports/small_data_validation_report.md`
+- `reports/performance_evaluation_console_summary.txt`
 - `reports/review_capacity_sensitivity_report.md`
 - `reports/scenario_sensitivity_report.md`
 - `reports/reconciliation_governance_report.md`
@@ -96,19 +96,28 @@ make clean    # remove generated outputs, figures, reports, processed data, and 
 - `figures/review_capacity_sensitivity.png`
 - `figures/scenario_sensitivity_grid.png`
 
-## Latest verified run
+## Reproducing the checked-in portfolio backtest
 
-- Full pipeline: `make run` completed successfully.
-- Tests: `30 passed` in the latest reinforced release; the second reinforcement adds SQL/Python reconciliation, source-inventory, review-capacity sensitivity, scenario-sensitivity, responsible-use, and artifact-manifest tests.
-- Release gate: `PASS` in the generated sample/fallback run.
-- Public benchmark alignment: delinquency and charge-off proxy checks both passed the configured plausibility threshold.
+```bash
+python -m src.run_pipeline --accounts 10000 --months 25
+python -m src.run_operational_backtest --train-months 18 --test-months 6
+python -m src.generate_model_comparison_summary
+python -m src.build_dashboard_artifacts
+```
+
+The three-month portfolio task predicts DQ60, DQ90 or charge-off in any of the next three months, including persistent states. The last three snapshots have no mature label. Train and validation windows each have three months for outcomes to mature before the next window. At least 12 months are required.
+
+- Training fits the roll-rates, scaling and imputation. Residual training excludes each account from its own group rates. Validation selects the correction weight.
+- The July to October 2025 holdout contains 40,000 account-months. M3 and M4 average precision was 0.9404 and 0.9526. Validation selected zero residual weight, so V5 matched M4.
+- In October, both the baseline and ARBC reviewed 1,000 of 10,000 accounts and achieved F1 of 0.6915. Ties are resolved by account ID. The inflated pool is an intermediate candidate set.
+- The UCI-style one-month sample and next-month operational DQ30+ backtest have different targets. Their scores are reported separately.
 
 ## Local and GitHub runnable checks
 
 - `scripts/run_quickstart.sh` runs the full pipeline and test suite.
 - `.github/workflows/ci.yml` provides a GitHub Actions workflow using Python 3.11.
 - `docs/LOCAL_RUNBOOK.md` documents local execution and expected outputs.
-- `reports/small_data_validation_report.md` records a separate 500-account x 12-month smoke validation.
+- `reports/performance_evaluation_console_summary.txt` records the 500-account x 12-month smoke run.
 - `.gitignore` excludes Python cache files and local database artifacts.
 
 ## Additional validation controls

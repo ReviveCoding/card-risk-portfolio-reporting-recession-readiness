@@ -13,21 +13,21 @@ rows = []
 # 1. Model ablation evidence
 ablation = pd.read_csv(OUT / "model_ablation_summary.csv")
 
-m0 = ablation[ablation["version"].str.contains("M0 Logistic", case=False)].iloc[0]
-m4 = ablation[ablation["version"].str.contains("M4 Segment", case=False)].iloc[0]
-v5 = ablation[ablation["version"].str.contains("V5 Residual", case=False)].iloc[0]
+portfolio = ablation.loc[ablation["task"] == "portfolio_severe_dq_3m"]
+if portfolio["test_rows"].nunique() != 1:
+    raise ValueError("Inconsistent portfolio test populations")
+m3 = portfolio[portfolio["version"].str.startswith("M3 ")].iloc[0]
+m4 = portfolio[portfolio["version"].str.contains("M4 Segment", case=False)].iloc[0]
+v5 = portfolio[portfolio["version"].str.contains("V5 Residual", case=False)].iloc[0]
 
 def add_metric(section, metric, baseline_name, baseline_value, method_name, method_value, higher_is_better=True):
     baseline_value = float(baseline_value)
     method_value = float(method_value)
     abs_delta = method_value - baseline_value
     if not higher_is_better:
-        abs_delta = baseline_value - method_value
-        rel_delta = abs_delta / baseline_value if baseline_value else 0
-        direction = "reduction"
-    else:
-        rel_delta = abs_delta / baseline_value if baseline_value else 0
-        direction = "improvement"
+        abs_delta = -abs_delta
+    rel_delta = abs_delta / baseline_value if baseline_value else float('nan')
+    direction = "unchanged" if abs(abs_delta) < 1e-12 else ("improvement" if abs_delta > 0 else "regression")
     rows.append({
         "section": section,
         "metric": metric,
@@ -40,15 +40,15 @@ def add_metric(section, metric, baseline_name, baseline_value, method_name, meth
         "direction": direction
     })
 
-add_metric("model_ablation", "ROC-AUC", "M0 Logistic", m0["roc_auc"], "M4 Segment-Conditioned Roll-Rate", m4["roc_auc"], True)
-add_metric("model_ablation", "PR-AUC", "M0 Logistic", m0["pr_auc"], "M4 Segment-Conditioned Roll-Rate", m4["pr_auc"], True)
-add_metric("model_ablation", "Brier", "M0 Logistic", m0["brier"], "M4 Segment-Conditioned Roll-Rate", m4["brier"], False)
-add_metric("model_ablation", "Default Capture@Top10%", "M0 Logistic", m0["default_capture_at_top10pct"], "M4 Segment-Conditioned Roll-Rate", m4["default_capture_at_top10pct"], True)
-add_metric("model_ablation", "MAE", "M0 Logistic", m0["mae"], "M4 Segment-Conditioned Roll-Rate", m4["mae"], False)
-
-# V5 nuance: ranking/top-risk capture only, not all metrics
-add_metric("residual_correction", "ROC-AUC", "M4 Segment-Conditioned Roll-Rate", m4["roc_auc"], "V5 Residual Bias Correction", v5["roc_auc"], True)
-add_metric("residual_correction", "Default Capture@Top10%", "M4 Segment-Conditioned Roll-Rate", m4["default_capture_at_top10pct"], "V5 Residual Bias Correction", v5["default_capture_at_top10pct"], True)
+for metric, column, higher in [
+    ("ROC-AUC", "roc_auc", True), ("PR-AUC", "pr_auc", True),
+    ("Brier", "brier", False), ("Default Capture@Top10%", "default_capture_at_top10pct", True),
+    ("MAE", "mae", False), ("ECE", "ece", False),
+]:
+    add_metric("model_ablation", metric, "M3 Static Roll-Rate", m3[column],
+               "M4 Segment-Conditioned Roll-Rate", m4[column], higher)
+    add_metric("residual_correction", metric, "M4 Segment-Conditioned Roll-Rate", m4[column],
+               "V5 Residual Bias Correction", v5[column], higher)
 
 # 2. Review routing evidence at 10% capacity
 review = pd.read_csv(OUT / "review_capacity_sensitivity.csv")
@@ -62,15 +62,15 @@ add_metric("review_routing_10pct", "Risk Capture Recall", "Baseline PD Threshold
 
 # 3. Operational backtest evidence
 op = pd.read_csv(OUT / "operational_retraining_summary.csv")
-best = op.sort_values(["avg_brier", "retrain_events"], ascending=[True, True]).iloc[0]
-quarterly = op[op["policy"] == "quarterly_retrain"].iloc[0]
 
+if base["review_queue_size"] != arbc["review_queue_size"] or base["month"] != arbc["month"]:
+    raise ValueError("Only equal-capacity queues from the same month are comparable")
 summary_df = pd.DataFrame(rows)
 summary_df.to_csv(OUT / "model_comparison_metrics.csv", index=False)
 
 report = []
 report.append("# Model Comparison and Operating Evaluation\n")
-report.append("This report compares model baselines, review routing, and retraining policies under offline evaluation. All claims are bounded to offline synthetic/public-benchmark-aligned data.\n")
+report.append("This report compares model baselines, review routing, and retraining policies under offline evaluation. M3, M4 and V5 share a three-month synthetic portfolio holdout. M0 through M2 predict a separate one-month label and are excluded. Positive deltas indicate gains after accounting for metric direction.\n")
 
 report.append("## Model Ablation: Baseline vs Card-Risk Specialty Method\n")
 report.append(summary_df[summary_df["section"]=="model_ablation"].round(4).to_markdown(index=False))
@@ -78,20 +78,14 @@ report.append(summary_df[summary_df["section"]=="model_ablation"].round(4).to_ma
 report.append("\n\n## Review Routing: Baseline Threshold vs ARBC\n")
 report.append(summary_df[summary_df["section"]=="review_routing_10pct"].round(4).to_markdown(index=False))
 
-report.append("\n\n## Residual Bias Correction Nuance\n")
+report.append("\n\n## Residual Bias Correction\n")
 report.append(summary_df[summary_df["section"]=="residual_correction"].round(4).to_markdown(index=False))
-report.append("\n\nNote: residual bias correction improved ranking/top-risk capture, but it should not be claimed as improving every metric.")
+
 
 report.append("\n\n## Operational Backtest Summary\n")
 report.append(op.round(4).to_markdown(index=False))
-report.append(
-    f"\n\nRecommended operating policy: quarterly retraining, because it achieved avg PR-AUC {quarterly['avg_pr_auc']:.3f}, "
-    f"avg ROC-AUC {quarterly['avg_roc_auc']:.3f}, avg Brier {quarterly['avg_brier']:.4f}, "
-    f"with only {int(quarterly['retrain_events'])} retraining events across the 6-month holdout."
-)
-
 report.append("\n\n## Interpretation and Limitations\n")
-report.append("Model and policy comparisons are offline, synthetic or public-benchmark-aligned. Residual correction is not uniformly better across metrics; operational results are not deployed outcomes.")
+report.append("The operational task predicts next-month DQ30+ status. These comparisons describe synthetic data and do not select a deployment policy.")
 
 report.append("\n\n## Claim Boundary\n")
 report.append("Use synthetic/offline/public-benchmark-aligned wording. Do not imply production JPMC data, real cardholder data, proprietary bureau microdata, or deployed banking decisioning.")

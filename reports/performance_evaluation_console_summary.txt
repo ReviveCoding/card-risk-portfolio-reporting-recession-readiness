@@ -1,49 +1,57 @@
+Synthetic sample, 500 accounts x 12 months. M0-M2 and M3-M4/V5 are separate tasks.
 
 ===== outputs/baseline_model_metrics.csv =====
 
-                                    model  roc_auc   pr_auc    brier          ece  precision_at_top10pct  default_capture_at_top10pct      mae
-                   M0 Logistic Regression 0.691685 0.332151 0.220454 2.757169e-01               0.391667                     0.214123 0.437728
-        M1 Calibrated Logistic Regression 0.691685 0.332151 0.138764 2.146524e-02               0.391667                     0.214123 0.281515
-                          M2 RandomForest 0.686941 0.332270 0.139004 2.295576e-02               0.391667                     0.214123 0.279835
-      M3 Static Roll-Rate Markov Baseline 0.945562 0.779744 0.006941 3.343969e-18               0.235000                     0.898089 0.013882
-M4 Segment-Conditioned Roll-Rate Baseline 0.964455 0.811844 0.006777 1.202742e-18               0.241667                     0.923567 0.013555
-
-
+                                    model  roc_auc   pr_auc    brier      ece  precision_at_top10pct  default_capture_at_top10pct      mae                   task  test_rows
+                   M0 Logistic Regression 0.691685 0.332151 0.220454 0.275717               0.391667                     0.214123 0.437728       synthetic_uci_1m       2400
+        M1 Calibrated Logistic Regression 0.691685 0.332151 0.138764 0.021465               0.391667                     0.214123 0.281515       synthetic_uci_1m       2400
+                          M2 RandomForest 0.686941 0.332270 0.139004 0.022956               0.391667                     0.214123 0.279835       synthetic_uci_1m       2400
+      M3 Static Roll-Rate Markov Baseline 0.936467 0.820667 0.006000 0.006000               0.280000                     0.875000 0.006000 portfolio_severe_dq_3m        500
+M4 Segment-Conditioned Roll-Rate Baseline 0.936467 0.820667 0.006000 0.006000               0.280000                     0.875000 0.006000 portfolio_severe_dq_3m        500
 
 ===== outputs/calibrated_model_metrics.csv =====
 
                           version  roc_auc   pr_auc    brier      ece  precision_at_top10pct  default_capture_at_top10pct      mae
 M1 Calibrated Logistic Regression 0.691685 0.332151 0.138764 0.021465               0.391667                     0.214123 0.281515
 
-
-
 ===== outputs/model_ablation_summary.csv =====
 
-                                  version  roc_auc   pr_auc    brier          ece  precision_at_top10pct  default_capture_at_top10pct      mae
-                   M0 Logistic Regression 0.691685 0.332151 0.220454 2.757169e-01               0.391667                     0.214123 0.437728
-        M1 Calibrated Logistic Regression 0.691685 0.332151 0.138764 2.146524e-02               0.391667                     0.214123 0.281515
-                          M2 RandomForest 0.686941 0.332270 0.139004 2.295576e-02               0.391667                     0.214123 0.279835
-      M3 Static Roll-Rate Markov Baseline 0.945562 0.779744 0.006941 3.343969e-18               0.235000                     0.898089 0.013882
-M4 Segment-Conditioned Roll-Rate Baseline 0.964455 0.811844 0.006777 1.202742e-18               0.241667                     0.923567 0.013555
-              V5 Residual Bias Correction 0.994550 0.666667 0.008717 1.107712e-02               0.213333                     1.000000 0.016650
-
-
+                                  version  roc_auc   pr_auc    brier      ece  precision_at_top10pct  default_capture_at_top10pct      mae                   task  test_rows
+                   M0 Logistic Regression 0.691685 0.332151 0.220454 0.275717               0.391667                     0.214123 0.437728       synthetic_uci_1m       2400
+        M1 Calibrated Logistic Regression 0.691685 0.332151 0.138764 0.021465               0.391667                     0.214123 0.281515       synthetic_uci_1m       2400
+                          M2 RandomForest 0.686941 0.332270 0.139004 0.022956               0.391667                     0.214123 0.279835       synthetic_uci_1m       2400
+      M3 Static Roll-Rate Markov Baseline 0.936467 0.820667 0.006000 0.006000               0.280000                     0.875000 0.006000 portfolio_severe_dq_3m        500
+M4 Segment-Conditioned Roll-Rate Baseline 0.936467 0.820667 0.006000 0.006000               0.280000                     0.875000 0.006000 portfolio_severe_dq_3m        500
+              V5 Residual Bias Correction 0.936467 0.820667 0.006000 0.006000               0.280000                     0.875000 0.006000 portfolio_severe_dq_3m        500
 
 ===== outputs/review_capacity_sensitivity.csv =====
 
-                           strategy  capacity_rate  review_queue_size  review_rate  review_precision  risk_capture_recall  risk_review_f1  exposure_weighted_recall  false_safe_rate  over_review_rate  expected_loss_proxy_capture
-              baseline_pd_threshold           0.05                 25        0.050          0.640000                  1.0        0.780488                       1.0              0.0          0.360000                 18267.692473
-       residual_corrected_threshold           0.05                 25        0.050          0.640000                  1.0        0.780488                       1.0              0.0          0.360000                 18267.692473
-             inflated_risk_boundary           0.05                107        0.214          0.149533                  1.0        0.260163                       1.0              0.0          0.850467                 19861.077164
-asymmetric_risk_boundary_correction           0.05                 25        0.050          0.640000                  1.0        0.780488                       1.0              0.0          0.360000                 18267.692473
-       stress_weighted_review_queue           0.05                 31        0.062          0.516129                  1.0        0.680851                       1.0              0.0          0.483871                 17603.222504
-              baseline_pd_threshold           0.10                117        0.234          0.136752                  1.0        0.240602                       1.0              0.0          0.863248                 19522.939429
-       residual_corrected_threshold           0.10                117        0.234          0.136752                  1.0        0.240602                       1.0              0.0          0.863248                 19522.939429
-             inflated_risk_boundary           0.10                176        0.352          0.090909                  1.0        0.166667                       1.0              0.0          0.909091                 20602.029319
-asymmetric_risk_boundary_correction           0.10                 50        0.100          0.320000                  1.0        0.484848                       1.0              0.0          0.680000                 18675.962147
-       stress_weighted_review_queue           0.10                 50        0.100          0.320000                  1.0        0.484848                       1.0              0.0          0.680000                 18546.946246
-
-
+                           strategy   month  capacity_rate  review_queue_size  review_rate  review_precision  risk_capture_recall  risk_review_f1  exposure_weighted_recall  false_safe_rate  over_review_rate  expected_loss_proxy_capture
+              baseline_pd_threshold 2024-09           0.05                 25        0.050          0.560000               0.8750        0.682927                  0.672302           0.1250          0.440000                      15988.4
+       residual_corrected_threshold 2024-09           0.05                 25        0.050          0.560000               0.8750        0.682927                  0.672302           0.1250          0.440000                      15988.4
+             inflated_risk_boundary 2024-09           0.05                108        0.216          0.148148               1.0000        0.258065                  1.000000           0.0000          0.851852                      15988.4
+asymmetric_risk_boundary_correction 2024-09           0.05                 25        0.050          0.560000               0.8750        0.682927                  0.672302           0.1250          0.440000                      15988.4
+       stress_weighted_review_queue 2024-09           0.05                 25        0.050          0.560000               0.8750        0.682927                  0.672302           0.1250          0.440000                      15988.4
+              baseline_pd_threshold 2024-09           0.10                 50        0.100          0.280000               0.8750        0.424242                  0.672302           0.1250          0.720000                      15988.4
+       residual_corrected_threshold 2024-09           0.10                 50        0.100          0.280000               0.8750        0.424242                  0.672302           0.1250          0.720000                      15988.4
+             inflated_risk_boundary 2024-09           0.10                129        0.258          0.124031               1.0000        0.220690                  1.000000           0.0000          0.875969                      15988.4
+asymmetric_risk_boundary_correction 2024-09           0.10                 50        0.100          0.280000               0.8750        0.424242                  0.672302           0.1250          0.720000                      15988.4
+       stress_weighted_review_queue 2024-09           0.10                 50        0.100          0.300000               0.9375        0.454545                  0.872788           0.0625          0.700000                      15988.4
+              baseline_pd_threshold 2024-09           0.15                 75        0.150          0.186667               0.8750        0.307692                  0.672302           0.1250          0.813333                      15988.4
+       residual_corrected_threshold 2024-09           0.15                 75        0.150          0.186667               0.8750        0.307692                  0.672302           0.1250          0.813333                      15988.4
+             inflated_risk_boundary 2024-09           0.15                150        0.300          0.106667               1.0000        0.192771                  1.000000           0.0000          0.893333                      15988.4
+asymmetric_risk_boundary_correction 2024-09           0.15                 75        0.150          0.186667               0.8750        0.307692                  0.672302           0.1250          0.813333                      15988.4
+       stress_weighted_review_queue 2024-09           0.15                 75        0.150          0.200000               0.9375        0.329670                  0.872788           0.0625          0.800000                      15988.4
+              baseline_pd_threshold 2024-09           0.20                100        0.200          0.140000               0.8750        0.241379                  0.672302           0.1250          0.860000                      15988.4
+       residual_corrected_threshold 2024-09           0.20                100        0.200          0.140000               0.8750        0.241379                  0.672302           0.1250          0.860000                      15988.4
+             inflated_risk_boundary 2024-09           0.20                166        0.332          0.096386               1.0000        0.175824                  1.000000           0.0000          0.903614                      15988.4
+asymmetric_risk_boundary_correction 2024-09           0.20                100        0.200          0.140000               0.8750        0.241379                  0.672302           0.1250          0.860000                      15988.4
+       stress_weighted_review_queue 2024-09           0.20                100        0.200          0.150000               0.9375        0.258621                  0.872788           0.0625          0.850000                      15988.4
+              baseline_pd_threshold 2024-09           0.30                150        0.300          0.093333               0.8750        0.168675                  0.672302           0.1250          0.906667                      15988.4
+       residual_corrected_threshold 2024-09           0.30                150        0.300          0.093333               0.8750        0.168675                  0.672302           0.1250          0.906667                      15988.4
+             inflated_risk_boundary 2024-09           0.30                207        0.414          0.077295               1.0000        0.143498                  1.000000           0.0000          0.922705                      15988.4
+asymmetric_risk_boundary_correction 2024-09           0.30                150        0.300          0.093333               0.8750        0.168675                  0.672302           0.1250          0.906667                      15988.4
+       stress_weighted_review_queue 2024-09           0.30                150        0.300          0.106667               1.0000        0.192771                  1.000000           0.0000          0.893333                      15988.4
 
 ===== outputs/public_benchmark_alignment.csv =====
 
@@ -53,8 +61,6 @@ quarter  synthetic_dq30_plus_pct  fred_delinquency_rate_pct  delinquency_alignme
  2024Q3                   3.7333                       3.08                           0.6533                         4.4676                     4.55                         0.0824                     0.3763                        0.235451                  0.2646                0.275875
  2024Q4                   3.0000                       3.12                           0.1200                         4.4464                     4.62                         0.1736                     0.4196                        0.236328                  0.2556                0.276819
 
-
-
 ===== outputs/scenario_sensitivity_checks.csv =====
 
                        dimension  monotonic_loss_pass  points_checked
@@ -62,8 +68,6 @@ quarter  synthetic_dq30_plus_pct  fred_delinquency_rate_pct  delinquency_alignme
           utilization_multiplier                 True               3
         bureau_stress_multiplier                 True               3
 payment_ratio_multiplier_inverse                 True               3
-
-
 
 ===== outputs/sql_python_reconciliation.csv =====
 
@@ -73,4 +77,3 @@ payment_ratio_multiplier_inverse                 True               3
       dq30_plus_rate                    0.028             0.028             0.0 1.000000e-12   PASS
       dq90_plus_rate                    0.000             0.000             0.0 1.000000e-12   PASS
 chargeoff_proxy_rate                    0.000             0.000             0.0 1.000000e-12   PASS
-

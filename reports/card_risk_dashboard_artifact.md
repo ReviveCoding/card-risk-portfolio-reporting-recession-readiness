@@ -11,19 +11,19 @@ This dashboard artifact supports credit-card risk reporting, portfolio monitorin
 
 | Metric                   | Value          |
 |:-------------------------|:---------------|
-| PR-AUC                   | 0.332 -> 0.896 |
-| ROC-AUC                  | 0.692 -> 0.982 |
-| Top-10% Default Capture  | 0.214 -> 0.967 |
-| 10% Review F1            | 0.707          |
-| 10% Review Precision     | 0.548          |
-| Risk-Capture Recall      | 0.995          |
-| Quarterly Avg PR-AUC     | 0.901          |
-| Quarterly Avg ROC-AUC    | 0.948          |
+| PR-AUC                   | 0.940 -> 0.953 |
+| ROC-AUC                  | 0.983 -> 0.984 |
+| Top-10% Default Capture  | 0.969 -> 0.970 |
+| 10% Review F1            | 0.692          |
+| 10% Review Precision     | 0.538          |
+| Risk-Capture Recall      | 0.968          |
+| Quarterly Avg PR-AUC     | 0.895          |
+| Quarterly Avg ROC-AUC    | 0.945          |
 | Quarterly Retrain Events | 2              |
 
 ## Views Included
 
-1. Model ablation: baseline versus card-risk specialty method.
+1. The first three metrics compare M3 static and M4 segment roll-rates on the same three-month severe-DQ holdout.
 2. Review-capacity tradeoffs: precision, F1, and risk-capture recall where available.
 3. Operational backtest: static versus quarterly versus drift-triggered retraining.
 4. Validation and reporting artifact inventory.
@@ -34,4 +34,4 @@ This is a synthetic/offline and public-data-aligned reporting artifact. It does 
 
 ## Evaluation Interpretation
 
-Compared static, quarterly, and drift-triggered retraining in an 18-month train / 6-month holdout backtest, selecting quarterly retraining with avg PR-AUC 0.901 and avg ROC-AUC 0.948, and packaged dashboard-ready artifacts for portfolio trends, recession scenarios, and review-capacity tradeoffs.
+The separate operational simulation compares static, quarterly and drift-triggered retraining on next-month DQ30+ status.

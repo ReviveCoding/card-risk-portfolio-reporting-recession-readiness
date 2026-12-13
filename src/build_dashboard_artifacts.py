@@ -3,6 +3,7 @@ from datetime import datetime
 import pandas as pd
 import plotly.express as px
 from plotly.io import to_html
+from plotly.offline import get_plotlyjs_version
 
 ROOT = Path(".")
 OUT = ROOT / "outputs"
@@ -92,6 +93,7 @@ def render_dashboard(ablation, review, op, evidence):
 
     # Model ablation
     if not ablation.empty:
+        ablation = ablation.loc[ablation["task"] == "portfolio_severe_dq_3m"]
         version = find_col(ablation, ["version", "model", "model_name"])
         pr = find_col(ablation, ["pr_auc"])
         roc = find_col(ablation, ["roc_auc"])
@@ -104,12 +106,12 @@ def render_dashboard(ablation, review, op, evidence):
                 melted = ablation[[version] + metric_cols].melt(id_vars=version, var_name="metric", value_name="value")
                 fig = px.bar(
                     melted, x=version, y="value", color="metric", barmode="group",
-                    title="Model Ablation: Baseline vs Card-Risk Specialty Method"
+                    title="Three-month severe DQ on the same test months"
                 )
                 fig.update_layout(xaxis_tickangle=-20)
                 sections.append(fig_html("Model Ablation", fig))
 
-            base = ablation[ablation[version].astype(str).str.contains("M0|Logistic", case=False, regex=True)]
+            base = ablation[ablation[version].astype(str).str.contains("M3 Static", case=False, regex=True)]
             spec = ablation[ablation[version].astype(str).str.contains("M4|Segment", case=False, regex=True)]
             if not base.empty and not spec.empty:
                 b = base.iloc[0]
@@ -130,6 +132,7 @@ def render_dashboard(ablation, review, op, evidence):
         recall = find_col(review, ["risk_capture_recall", "recall"])
 
         if cap and strategy:
+            review = review.loc[review[strategy] != "inflated_risk_boundary"]
             for metric in [m for m in [f1, precision, recall] if m]:
                 fig = px.line(
                     review, x=cap, y=metric, color=strategy, markers=True,
@@ -218,7 +221,7 @@ def render_dashboard(ablation, review, op, evidence):
 <head>
   <meta charset="utf-8">
   <title>Card Risk Portfolio Dashboard</title>
-  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script src="https://cdn.plot.ly/plotly-{get_plotlyjs_version()}.min.js"></script>
   <style>
     body {{ font-family: Arial, sans-serif; margin: 28px; color: #222; background: #fafafa; }}
     h1, h2 {{ color: #111; }}
@@ -236,7 +239,7 @@ def render_dashboard(ablation, review, op, evidence):
   <h1>Card Risk Portfolio Dashboard Artifact</h1>
   <p class="subtitle">
     Local/GitHub-runnable reporting artifact for a synthetic/offline card-risk portfolio analytics project.
-    This dashboard summarizes model ablation, review-capacity tradeoffs, operational retraining policy, and validation/reporting artifact coverage.
+    The first three metrics compare M3 static with M4 segment roll-rates on the same three-month severe-DQ task. Quarterly metrics refer to next-month DQ30+ status.
   </p>
   <div class="boundary">
     <b>Claim boundary:</b> This is a synthetic/offline and public-data-aligned project artifact.
@@ -265,7 +268,7 @@ This dashboard artifact supports credit-card risk reporting, portfolio monitorin
 
 ## Views Included
 
-1. Model ablation: baseline versus card-risk specialty method.
+1. The first three metrics compare M3 static and M4 segment roll-rates on the same three-month severe-DQ holdout.
 2. Review-capacity tradeoffs: precision, F1, and risk-capture recall where available.
 3. Operational backtest: static versus quarterly versus drift-triggered retraining.
 4. Validation and reporting artifact inventory.
@@ -276,7 +279,7 @@ This is a synthetic/offline and public-data-aligned reporting artifact. It does 
 
 ## Evaluation Interpretation
 
-Offline 18-month training and 6-month holdout comparison of static, quarterly and drift-triggered retraining. Quarterly selection reflects validation metrics only, not deployed portfolio performance.
+The separate operational simulation compares static, quarterly and drift-triggered retraining on next-month DQ30+ status.
 """
 
     return html, md
