@@ -133,3 +133,5 @@ The latest reinforcement adds:
 - Project audit command and GitHub CI audit step.
 
 These checks document reconciliation, review-capacity sensitivity, scenario robustness, and reproducibility beyond the baseline model evaluation.
+
+[Technical report](TECHNICAL_REPORT.md)
