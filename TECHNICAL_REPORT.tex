@@ -1,0 +1,190 @@
+% Build with pdfLaTeX. All tables and references are embedded.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo}
+\usepackage[scaled=.92]{helvet}
+\usepackage{courier,geometry,booktabs,tabularx,xcolor,graphicx,hyperref}
+\geometry{top=1.08in,bottom=1.02in,left=1.04in,right=1.04in,headheight=16pt,headsep=23pt,footskip=34pt}
+\definecolor{Ink}{HTML}{162F46}
+\definecolor{Teal}{HTML}{006E68}
+\definecolor{Mist}{HTML}{EDF5F3}
+\definecolor{Muted}{HTML}{455D6A}
+\hypersetup{pdftitle={Card delinquency forecasts under a fixed review budget},pdfauthor={Jinwoo Bae},colorlinks=true,urlcolor=Teal,linkcolor=Teal,pdfdisplaydoctitle=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{4.5pt}
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
+\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+\newcommand{\mathline}[1]{\par\begingroup
+\setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
+\colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
+\newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\makeatletter
+\def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize card-risk-portfolio-reporting-recession-readiness}}
+\def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{research}
+\begin{document}
+\color{Ink}
+\linespread{1.075}\selectfont
+
+
+\pdfbookmark[0]{Card delinquency forecasts under a fixed review budget}{opening}
+
+\kicker{01\quad RESEARCH QUESTION}
+
+{\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries Card delinquency forecasts under a fixed review budget\par}
+
+{\small\sffamily Jinwoo Bae\quad\textcolor{Muted}{25 December 2026}\par}
+
+\textcolor{Teal}{\rule{\linewidth}{.9pt}}
+
+A portfolio score and a review queue have different targets. The score estimates whether an account will be in DQ60, DQ90 or charge-off during the next three months. A queue must select a fixed number of accounts. Persistent delinquency counts as a positive, so the target includes more than new defaults.
+
+\sub{Main finding}
+
+At the October cutoff, only 18 positives remain outside the selected thousand. Adding enough reviews can therefore lower F1 even if every missed positive moves into the queue. This constraint follows from the cohort counts.
+
+\sub{Cohort construction}
+
+The account mart is synthetic. FRED and Philadelphia Fed series supply aggregate context. They cannot validate individual predictions. The separate one-month sample used for M0 through M2 has a different horizon and does not enter the M3 through V5 comparison.
+
+Training and validation each allow three months for outcomes to mature. The final three snapshots have unknown outcomes. Fit roll rates, health-time scaling and imputation on training records. Exclude an account from its own group rates when training the residual. Validation chooses how much of that residual to retain.
+
+\medskip
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.4\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.24\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Comparison & \bfseries\color{Teal} Endpoint & \bfseries\color{Teal} Study scope \\
+\midrule
+M3, M4 and residual variants & Positive capture at 10\% review & Synthetic accounts \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/card-risk-portfolio-reporting-recession-readiness/tree/c4d56bd9ac7832a60ecc3e5a5d0542a04eb44e18}{\texttt{c4d56bd9ac78}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
+\normalsize
+
+\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+\begingroup 
+
+\sub{From scores to reviews}
+
+On 40,000 account-months from July through October 2025, average precision rose from 0.9404 for M3 to 0.9526 for M4. Validation gave the residual zero weight. V5 therefore reproduced M4.
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.20833\dimexpr\linewidth-36pt\relax}>{\raggedright\arraybackslash}p{0.15625\dimexpr\linewidth-36pt\relax}>{\raggedright\arraybackslash}p{0.17708\dimexpr\linewidth-36pt\relax}>{\raggedright\arraybackslash}p{0.22917\dimexpr\linewidth-36pt\relax}>{\raggedright\arraybackslash}p{0.22917\dimexpr\linewidth-36pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Mature month & \bfseries\color{Teal} Accounts & \bfseries\color{Teal} Positive rate & \bfseries\color{Teal} Precision at 10\% & \bfseries\color{Teal} Capture at 10\% \\
+\midrule
+July & 10,000 & 5.06\% & 49.3\% & 97.43\% \\
+October & 10,000 & 5.56\% & 53.8\% & 96.76\% \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The October queue contains 538 positives among 1,000 reviews and leaves 18 of 556 outside. Its F1 is $2(538)/(1000+556)=0.6915$. Both the baseline and ARBC reach that value with ties broken by account ID. Count only the final queue when checking capacity. An expanded candidate pool is an intermediate step.
+
+\sub{Numerical check}
+
+\mathline{538/556=0.967626,\qquad 18/556=0.032374}
+
+With 462 negative reviews, the limiting factor for precision at this capacity is partly prevalence. Even a perfect ordering can place only 556 positives into 1,000 October slots.
+
+\endgroup
+
+\chaptertitle{03\quad ANALYSIS}{When a larger queue lowers F1}
+
+Let $P$ be the number of eventual positives, $k$ the number of reviews and $t$ the positives inside the queue. A larger queue admits $m$ additional accounts, including $r$ positives. Assume a nested ordering and the same outcome horizon.
+
+\sub{Proposition}
+
+Queue expansion improves F1 exactly when the positive share of the added accounts exceeds half the original F1.
+
+\mathline{\frac{2(t+r)}{P+k+m}>\frac{2t}{P+k}\quad\Longleftrightarrow\quad\frac{r}{m}>\frac{t}{P+k}.}
+
+\textbf{Derivation.} Cancel the factor of two and multiply by the positive denominators. Terms in $t(P+k)$ cancel, leaving $r(P+k)>tm$. With $P=556$ and $t=538$, no more than 18 additional positives can be found. Hence an expansion by 53 or more accounts cannot improve F1 even with ideal ordering.
+
+\sub{Sensitivity to assumptions}
+
+\par\begingroup\sffamily\small\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.32\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Added reviews & \bfseries\color{Teal} Positives required & \bfseries\color{Teal} Best feasible F1 \\
+\midrule
+5 & 2 & 0.695708 \\
+10 & 4 & 0.699872 \\
+25 & 9 & 0.703352 \\
+50 & 18 & 0.692403 \\
+53 & 19 & 0.691112 \\
+100 & 35 & 0.671498 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The middle column is the smallest integer count for strict improvement. The final column assumes perfect prioritization of the remaining positives. An operational objective that values a captured case more than added labor could favor a different capacity.
+
+\chaptertitle{04\quad VERIFICATION}{Replaying a capacity constraint}
+
+\kicker{Audit unit\quad monthly account snapshot}
+
+Sort by frozen score and account ID. For each month construct nested cutoffs on mature outcomes and tally additions between adjacent cutoffs. Compare the actual number of new positives with the threshold. A policy that reorders existing reviews requires the net change in positives instead.
+
+\sub{Statistical considerations}
+
+A fixed threshold and a fixed workload answer different questions. Let $a_i$ be the review decision, $c_i$ the required capacity and $h_i$ the loss associated with an unresolved case. If $u_i$ is the fraction of that loss prevented by review, a simple accounting check is
+
+\mathline{\sum_i a_i c_i\le B,\qquad H=\sum_i h_i(1-a_i u_i).}
+
+With identical costs, constant unit benefit and perfect review, the score reduces to the count of missed positives. Unequal stakes or review durations break this equivalence. The expression also omits interactions between cases. When service delay alters later outcomes, use the recorded replay to measure those interactions.
+
+To check stability near the boundary, rebuild the queue from the scores using the stored tie rule. Log the last admitted and first excluded case. Reapply the capacity rule in each new cohort if service is allocated by rank. Holding the previously selected records fixed instead estimates performance conditional on that historical selection.
+
+\sub{Sensitivity}
+
+Reconcile each month against the backtest CSV, then compare policies at the same review fraction across the capacity sweep. The October tie gives no evidence of an incremental benefit at 10\%. Repeated monthly records can belong to the same account, limiting independent-sample interpretations.
+
+\chaptertitle{05\quad SOURCES}{Evidence and references}
+
+\sub{card-risk-portfolio-reporting-recession-readiness}
+
+{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+
+\begingroup\small\raggedright
+
+\entry{R1}{\href{https://github.com/ReviveCoding/card-risk-portfolio-reporting-recession-readiness/blob/c4d56bd9ac7832a60ecc3e5a5d0542a04eb44e18/README.md}{Project documentation}}
+
+\entry{R2}{\href{https://github.com/ReviveCoding/card-risk-portfolio-reporting-recession-readiness/blob/c4d56bd9ac7832a60ecc3e5a5d0542a04eb44e18/outputs/backtest_validation_summary.csv}{outputs/\allowbreak{}backtest\_\allowbreak{}validation\_\allowbreak{}summary.csv}}
+
+\entry{R3}{\href{https://github.com/ReviveCoding/card-risk-portfolio-reporting-recession-readiness/blob/c4d56bd9ac7832a60ecc3e5a5d0542a04eb44e18/reports/methodology_note.md}{reports/\allowbreak{}methodology\_\allowbreak{}note.md}}
+
+\entry{R4}{\href{https://github.com/ReviveCoding/card-risk-portfolio-reporting-recession-readiness/blob/c4d56bd9ac7832a60ecc3e5a5d0542a04eb44e18/reports/review_capacity_sensitivity_report.md}{reports/\allowbreak{}review\_\allowbreak{}capacity\_\allowbreak{}sensitivity\_\allowbreak{}report.md}}
+
+\endgroup
+
+\sub{Methods and data}
+
+Precision and recall [M1] condition on different populations. The F1 threshold analysis [M2] motivates the nested-queue calculation. Temporal validation [M3] is needed because account outcomes mature after the scoring date.
+
+\begingroup\small\raggedright
+
+\entry{M1}{\href{https://doi.org/10.1371/journal.pone.0118432}{T. Saito and M. Rehmsmeier (2015). The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets. PLOS ONE. 10.1371/journal.pone.0118432}}
+
+\entry{M2}{\href{https://arxiv.org/abs/1402.1892}{Zachary Chase Lipton, Charles Elkan, Balakrishnan Narayanaswamy (2014). Thresholding Classifiers to Maximize F1 Score. arXiv 1402.1892.}}
+
+\entry{M3}{\href{https://otexts.com/fpp3/tscv.html}{R. J. Hyndman and G. Athanasopoulos (2021). Time series cross-validation. Forecasting: Principles and Practice, 3rd ed., section 5.10.}}
+
+\entry{M4}{\href{https://doi.org/10.1109/TIT.1970.1054406}{C. K. Chow (1970). On optimum recognition error and reject tradeoff. IEEE Transactions on Information Theory. 10.1109/TIT.1970.1054406}}
+
+\endgroup
+
+\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+{\small\sffamily\href{https://github.com/ReviveCoding/card-risk-portfolio-reporting-recession-readiness}{ReviveCoding / card-risk-portfolio-reporting-recession-readiness}\par}
+
+\end{document}

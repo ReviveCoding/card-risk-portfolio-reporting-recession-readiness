@@ -134,4 +134,6 @@ The latest reinforcement adds:
 
 These checks document reconciliation, review-capacity sensitivity, scenario robustness, and reproducibility beyond the baseline model evaluation.
 
-[Technical report](TECHNICAL_REPORT.md)
+## Technical report
+
+[PDF](TECHNICAL_REPORT.pdf) · [LaTeX source](TECHNICAL_REPORT.tex) · [Short report](TECHNICAL_REPORT.md)
