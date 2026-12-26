@@ -16,27 +16,33 @@
 \setlength{\tabcolsep}{4.5pt}
 \raggedbottom
 \setlength{\emergencystretch}{3em}
-\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\sub}[1]{\subsection{#1}}
 \newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
-\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+
 \newcommand{\mathline}[1]{\par\begingroup
 \setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
 \colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
 \newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\setcounter{secnumdepth}{1}
+\clubpenalty=7000\widowpenalty=7000\displaywidowpenalty=7000
 \makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.6ex plus -.6ex minus -.1ex}{.7ex}{\raggedright\color{Ink}\LARGE\sffamily\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-1.6ex plus -.2ex}{.2ex}{\raggedright\color{Teal}\large\sffamily\bfseries}}
 \def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize card-risk-portfolio-reporting-recession-readiness}}
 \def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
 \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
 \makeatother
 \pagestyle{research}
 \begin{document}
+
+
 \color{Ink}
 \linespread{1.075}\selectfont
 
 
 \pdfbookmark[0]{Card delinquency forecasts under a fixed review budget}{opening}
 
-\kicker{01\quad RESEARCH QUESTION}
+\kicker{RESEARCH QUESTION}
 
 {\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries Card delinquency forecasts under a fixed review budget\par}
 
@@ -46,11 +52,11 @@
 
 A portfolio score and a review queue have different targets. The score estimates whether an account will be in DQ60, DQ90 or charge-off during the next three months. A queue must select a fixed number of accounts. Persistent delinquency counts as a positive, so the target includes more than new defaults.
 
-\sub{Main finding}
+\textsf{\bfseries\color{Teal}Principal finding.}\enspace
 
 At the October cutoff, only 18 positives remain outside the selected thousand. Adding enough reviews can therefore lower F1 even if every missed positive moves into the queue. This constraint follows from the cohort counts.
 
-\sub{Cohort construction}
+\section{Cohort construction}
 
 The account mart is synthetic. FRED and Philadelphia Fed series supply aggregate context. They cannot validate individual predictions. The separate one-month sample used for M0 through M2 has a different horizon and does not enter the M3 through V5 comparison.
 
@@ -67,11 +73,29 @@ M3, M4 and residual variants & Positive capture at 10\% review & Synthetic accou
 \bottomrule
 \end{tabular}\par\endgroup
 
-\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/card-risk-portfolio-reporting-recession-readiness/tree/c4d56bd9ac7832a60ecc3e5a5d0542a04eb44e18}{\texttt{c4d56bd9ac78}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
 
 \normalsize
 
-\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+
+\section{Building the three-month outcome}
+
+\subsection{The calendar of an eligible account}
+
+Close the feature window at month $t$ before inspecting months $t+1$ through $t+3$. Mark the case positive if the account reaches or remains in DQ60, DQ90 or charge-off in any of these months. An account in DQ60 at $t$ that stays there in $t+1$ and cures before $t+3$ is positive. Comparing terminal status alone would label it negative. The three-month gap after each fitting period allows the outcomes to mature. The last three snapshots lack mature outcomes.
+
+For a homogeneous transition matrix $P$, let $Q$ be its submatrix restricted to the nonsevere states $N$. The row $P_{sN}$ describes transitions into $N$ from today's state $s$. The probability of hitting the severe set during the next three transitions is
+
+\mathline{h_3(s)=1-P_{sN}Q^2{\bf1}.}
+
+To prove this, enumerate all paths avoiding the severe set. Each contributes $P_{si}P_{ij}P_{jk}$ for $i,j,k\in N$. The matrix product sums precisely these paths. The first factor uses the original state, which can itself be severe. The formula tracks whether the target has ever been reached without making severe status absorbing in the portfolio. A time-varying model replaces the copies of $Q$ with matrices for the corresponding months.
+
+\subsection{Leakage from a segment rate}
+
+For $n$ training outcomes with count $c$ and focal label $y$, removing a single row changes the estimate from $c/n$ to $(c-y)/(n-1)$. Their difference is $(y-c/n)/(n-1)$. For repeated snapshots one must remove every contribution from the focal account. If it contributes $m$ rows and $c_i$ events, use $(c-c_i)/(n-m)$ when support remains. A segment with no other accounts needs a pooled fallback. Validation determines the residual shrinkage.
+
+\section{Results for the specified comparison}
 
 \begingroup 
 
@@ -99,7 +123,82 @@ With 462 negative reviews, the limiting factor for precision at this capacity is
 
 \endgroup
 
-\chaptertitle{03\quad ANALYSIS}{When a larger queue lowers F1}
+
+
+\section{Reconstructing the held-out queues}
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.14286\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.14286\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.14286\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.14286\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.14286\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.14286\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.14286\dimexpr\linewidth-54pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Month & \bfseries\color{Teal} Events & \bfseries\color{Teal} Flagged events & \bfseries\color{Teal} Misses & \bfseries\color{Teal} False alarms & \bfseries\color{Teal} PR area & \bfseries\color{Teal} Brier \\
+\midrule
+2025-07 & 506 & 493 & 13 & 507 & 0.9598 & 0.0045 \\
+2025-08 & 525 & 508 & 17 & 492 & 0.9516 & 0.0054 \\
+2025-09 & 542 & 526 & 16 & 474 & 0.9491 & 0.0061 \\
+2025-10 & 556 & 538 & 18 & 462 & 0.9504 & 0.0056 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+Each month supplies 1,000 reviews. Event counts equal the positive fraction times 10,000. Flagged events equal precision times 1,000. Subtraction gives both misses and unnecessary reviews. From July to October the event count rises by 50 while true detections rise by 45. The five additional misses explain the decline in capture despite higher precision.
+
+\subsection{Comparability of the fitted models}
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.14286\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.14286\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.14286\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.14286\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.14286\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.14286\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.14286\dimexpr\linewidth-54pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Code & \bfseries\color{Teal} Rows & \bfseries\color{Teal} ROC area & \bfseries\color{Teal} PR area & \bfseries\color{Teal} Brier & \bfseries\color{Teal} Precision & \bfseries\color{Teal} Capture \\
+\midrule
+M0 & 2400 & 0.6917 & 0.3322 & 0.2205 & 0.3917 & 0.2141 \\
+M1 & 2400 & 0.6917 & 0.3322 & 0.1388 & 0.3917 & 0.2141 \\
+M2 & 2400 & 0.6869 & 0.3323 & 0.1390 & 0.3917 & 0.2141 \\
+M3 & 40000 & 0.9825 & 0.9404 & 0.0054 & 0.5158 & 0.9690 \\
+M4 & 40000 & 0.9843 & 0.9526 & 0.0054 & 0.5162 & 0.9699 \\
+V5 & 40000 & 0.9843 & 0.9526 & 0.0054 & 0.5162 & 0.9699 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+M0, M1 and M2 use the generated one-month experiment with 2,400 observations. M3, M4 and V5 share 40,000 three-month portfolio rows. In the first task calibration changes Brier loss from 0.22045 to 0.13876 while preserving both rank summaries. For the second, M4 and V5 agree at the displayed precision on all five measures. The available totals support no incremental ranking advantage for V5. A residual fit could still change individual scores. That requires paired predictions to establish.
+
+\subsection{Conditional scenario arithmetic}
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.29\dimexpr\linewidth-36pt\relax}>{\raggedright\arraybackslash}p{0.13\dimexpr\linewidth-36pt\relax}>{\raggedright\arraybackslash}p{0.19\dimexpr\linewidth-36pt\relax}>{\raggedright\arraybackslash}p{0.19\dimexpr\linewidth-36pt\relax}>{\raggedright\arraybackslash}p{0.2\dimexpr\linewidth-36pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Scenario & \bfseries\color{Teal} Rate & \bfseries\color{Teal} Expected count & \bfseries\color{Teal} Loss proxy & \bfseries\color{Teal} Ratio to base \\
+\midrule
+Baseline & 5.94\% & 593.74 & 810449 & 1.0000 \\
+Mild recession & 8.26\% & 825.55 & 1825048 & 2.2519 \\
+Severe recession & 11.61\% & 1161.14 & 3294273 & 4.0648 \\
+High utilization stress & 8.17\% & 817.21 & 1834295 & 2.2633 \\
+Payment deterioration stress & 8.45\% & 844.66 & 1904499 & 2.3499 \\
+Combined tail stress & 13.97\% & 1397.09 & 4344475 & 5.3606 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+Scenarios apply to a 10,000-account book. Expected counts can be fractional. Combined tail stress raises the expected count by a factor of 2.35 and the loss proxy by about 5.36. Their ratio implies that loss per expected event also rises by about 2.28. Scaling event frequency alone would understate this scenario. The exercise gives no occurrence probability for a recession.
+
+For sampling uncertainty one draw should carry all retained snapshots for an account. An account draw holds the calendar fixed. A calendar stress would require additional mature months because adjacent three-month labels overlap. Using 40,000 independent rows in a precision calculation would ignore both dependencies.
+
+\section{Marginal yield of the October queue}
+
+The capacity report compares ranked queues after the candidate pool has been reduced to the permitted workload. The table reconstructs counts from the best listed strategy at each rate and 556 eligible events. The strategy changes at 20\%, so the last two rows are a policy comparison rather than extensions of a single list.
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15147\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.24267\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.15147\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.15147\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.15147\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.15147\dimexpr\linewidth-45pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Capacity & \bfseries\color{Teal} Strategy & \bfseries\color{Teal} Reviewed & \bfseries\color{Teal} Captured & \bfseries\color{Teal} Missed & \bfseries\color{Teal} Non-events \\
+\midrule
+5\% & Base & 500 & 498 & 58 & 2 \\
+10\% & Base & 1,000 & 538 & 18 & 462 \\
+15\% & Base & 1,500 & 538 & 18 & 962 \\
+20\% & Stress weights & 2,000 & 541 & 15 & 1,459 \\
+30\% & Stress weights & 3,000 & 542 & 14 & 2,458 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+Moving from 500 to 1,000 reviews recovers 40 positives at the cost of 460 extra negative reviews. The incremental precision is 8\%. Expanding the same scoring rule to 1,500 brings no further positives. At 5\% workload, exposure-weighted recall is only 69.47\% against 89.57\% by count. The missed set therefore has larger average exposure than captured cases. Relative to overall exposure per positive, the missed cases have about $(1-0.6947)/(1-0.8957)=2.93$ times as much exposure. This comparison requires the same event population for both measures.
+
+\section{When a larger queue lowers F1}
 
 Let $P$ be the number of eventual positives, $k$ the number of reviews and $t$ the positives inside the queue. A larger queue admits $m$ additional accounts, including $r$ positives. Assume a nested ordering and the same outcome horizon.
 
@@ -129,33 +228,27 @@ Queue expansion improves F1 exactly when the positive share of the added account
 
 The middle column is the smallest integer count for strict improvement. The final column assumes perfect prioritization of the remaining positives. An operational objective that values a captured case more than added labor could favor a different capacity.
 
-\chaptertitle{04\quad VERIFICATION}{Replaying a capacity constraint}
+
+
+\section{Reproducing the comparison}
 
 \kicker{Audit unit\quad monthly account snapshot}
 
 Sort by frozen score and account ID. For each month construct nested cutoffs on mature outcomes and tally additions between adjacent cutoffs. Compare the actual number of new positives with the threshold. A policy that reorders existing reviews requires the net change in positives instead.
 
-\sub{Statistical considerations}
-
-A fixed threshold and a fixed workload answer different questions. Let $a_i$ be the review decision, $c_i$ the required capacity and $h_i$ the loss associated with an unresolved case. If $u_i$ is the fraction of that loss prevented by review, a simple accounting check is
-
-\mathline{\sum_i a_i c_i\le B,\qquad H=\sum_i h_i(1-a_i u_i).}
-
-With identical costs, constant unit benefit and perfect review, the score reduces to the count of missed positives. Unequal stakes or review durations break this equivalence. The expression also omits interactions between cases. When service delay alters later outcomes, use the recorded replay to measure those interactions.
-
-To check stability near the boundary, rebuild the queue from the scores using the stored tie rule. Log the last admitted and first excluded case. Reapply the capacity rule in each new cohort if service is allocated by rank. Holding the previously selected records fixed instead estimates performance conditional on that historical selection.
-
 \sub{Sensitivity}
 
 Reconcile each month against the backtest CSV, then compare policies at the same review fraction across the capacity sweep. The October tie gives no evidence of an incremental benefit at 10\%. Repeated monthly records can belong to the same account, limiting independent-sample interpretations.
 
-\chaptertitle{05\quad SOURCES}{Evidence and references}
 
-\sub{card-risk-portfolio-reporting-recession-readiness}
 
-{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+\section{Study records and references}
+
+\subsection{Source files at the evidence revision}
 
 \begingroup\small\raggedright
+
+
 
 \entry{R1}{\href{https://github.com/ReviveCoding/card-risk-portfolio-reporting-recession-readiness/blob/c4d56bd9ac7832a60ecc3e5a5d0542a04eb44e18/README.md}{Project documentation}}
 
@@ -165,13 +258,27 @@ Reconcile each month against the backtest CSV, then compare policies at the same
 
 \entry{R4}{\href{https://github.com/ReviveCoding/card-risk-portfolio-reporting-recession-readiness/blob/c4d56bd9ac7832a60ecc3e5a5d0542a04eb44e18/reports/review_capacity_sensitivity_report.md}{reports/\allowbreak{}review\_\allowbreak{}capacity\_\allowbreak{}sensitivity\_\allowbreak{}report.md}}
 
+
+
+\entry{E1}{\href{https://github.com/ReviveCoding/card-risk-portfolio-reporting-recession-readiness/blob/c4d56bd9ac7832a60ecc3e5a5d0542a04eb44e18/outputs/model_ablation_summary.csv}{outputs/\allowbreak{}model\_\allowbreak{}ablation\_\allowbreak{}summary.csv}}
+
+\entry{E2}{\href{https://github.com/ReviveCoding/card-risk-portfolio-reporting-recession-readiness/blob/c4d56bd9ac7832a60ecc3e5a5d0542a04eb44e18/outputs/recession_scenario_summary.csv}{outputs/\allowbreak{}recession\_\allowbreak{}scenario\_\allowbreak{}summary.csv}}
+
 \endgroup
 
-\sub{Methods and data}
+\subsection{Methods and data}
+
+
 
 Precision and recall [M1] condition on different populations. The F1 threshold analysis [M2] motivates the nested-queue calculation. Temporal validation [M3] is needed because account outcomes mature after the scoring date.
 
+
+
+\textsf{\color{Teal}[S1]} Recalibration can reduce probability loss without increasing capture in a fixed queue.
+
 \begingroup\small\raggedright
+
+
 
 \entry{M1}{\href{https://doi.org/10.1371/journal.pone.0118432}{T. Saito and M. Rehmsmeier (2015). The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets. PLOS ONE. 10.1371/journal.pone.0118432}}
 
@@ -181,9 +288,15 @@ Precision and recall [M1] condition on different populations. The F1 threshold a
 
 \entry{M4}{\href{https://doi.org/10.1109/TIT.1970.1054406}{C. K. Chow (1970). On optimum recognition error and reject tradeoff. IEEE Transactions on Information Theory. 10.1109/TIT.1970.1054406}}
 
+
+
+\entry{S1}{\href{https://doi.org/10.1198/016214506000001437}{Tilmann Gneiting and Adrian E. Raftery (2007). Strictly proper scoring rules, prediction, and estimation. Journal of the American Statistical Association 102, 359-378.}}
+
 \endgroup
 
-\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+\medskip\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+
 
 {\small\sffamily\href{https://github.com/ReviveCoding/card-risk-portfolio-reporting-recession-readiness}{ReviveCoding / card-risk-portfolio-reporting-recession-readiness}\par}
 
