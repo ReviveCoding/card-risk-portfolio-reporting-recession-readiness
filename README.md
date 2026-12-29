@@ -2,6 +2,8 @@
 
 A SQL-first, public-data-augmented, offline card-risk analytics framework for delinquency migration, roll-rate reporting, data validation, calibrated risk scoring, residual bias correction, recession scenario analysis, and executive/regulator-style reporting.
 
+On 40,000 synthetic account-months from July through October 2025, average precision rose from 0.9404 for M3 to 0.9526 for M4. At a fixed October budget of 1,000 reviews among 10,000 accounts, the baseline and ARBC each captured 538 of 556 positives and reached an F1 of 0.6915. [Holdout results](TECHNICAL_REPORT.md)
+
 ## What this project demonstrates
 
 This project simulates the end-to-end workflow of a card-risk reporting and recession-readiness analytics team:
